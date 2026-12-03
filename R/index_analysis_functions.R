@@ -511,6 +511,209 @@ convert_eq5d_text_to_value <- function(vec) {
     as.integer()
 }
 
+# dataframes ------------------------------------------------------------------
+read_df <- function(reload = FALSE) {
+  if (reload) {
+    df <- reload_dataframe()
+  } else {
+    df <- load_dataframe()
+  }
+}
+
+store_df <- function(df) {
+  saveRDS(
+    object = df,
+    file = here::here(".secret", "data", "index", "index_data.rds")
+  )
+}
+
+load_dataframe <- function() {
+  df <- readRDS(file = here::here(".secret", "data", "index", "index_data.rds"))
+}
+
+reload_dataframe <- function() {
+  #  load data
+  df <- read_index_data()
+  df_gp <- prepare_gp_lookup()
+  ss <- read_survey_spec()
+
+  # prepare the data
+  df <-
+    df |>
+    janitor::clean_names() |>
+    # clean up responses
+    dplyr::mutate(
+      # metadata
+      uid = uid |> as.integer(),
+      sex = clean_sex(sex),
+      age = clean_age(age),
+      age_num = age_num |> as.integer(),
+      frailty = clean_frailty(frailty),
+      source = clean_source(source),
+      eq_vas = clean_eq_vas(eq_vas),
+      imd_decile = clean_imd(imd_decile),
+      imd_quintile = clean_imd(imd_quintile),
+      # survey responses
+      patient_unpaidcarer = clean_yn(patient_unpaidcarer),
+      patient_eq5d_1 = clean_eq5d(patient_eq5d_1),
+      patient_eq5d_2 = clean_eq5d(patient_eq5d_2),
+      patient_eq5d_3 = clean_eq5d(patient_eq5d_3),
+      patient_eq5d_4 = clean_eq5d(patient_eq5d_4),
+      patient_eq5d_5 = clean_eq5d(patient_eq5d_5),
+      patient_eq = clean_eq(patient_eq),
+      patient_healthconfsc_1 = clean_agreement(patient_healthconfsc_1),
+      patient_healthconfsc_2 = clean_agreement(patient_healthconfsc_2),
+      patient_healthconfsc_3 = clean_agreement(patient_healthconfsc_3),
+      patient_healthconfsc_4 = clean_agreement(patient_healthconfsc_4),
+      patient_wellby = clean_satisfaction_score(patient_wellby),
+      patient_wellby_cat = categorise_satisfaction_score(vec = patient_wellby),
+      patient_last2month3 = clean_hot_encoded(patient_last2month3),
+      patient_last2month4 = clean_hot_encoded(patient_last2month4),
+      patient_last2month5 = clean_hot_encoded(patient_last2month5),
+      patient_last2month6 = clean_hot_encoded(patient_last2month6),
+      patient_last2month7 = clean_hot_encoded(patient_last2month7),
+      patient_last2month8 = clean_hot_encoded(patient_last2month8),
+      patient_last2month9 = clean_hot_encoded(patient_last2month9),
+      patient_last2month10 = clean_hot_encoded(patient_last2month10),
+      patient_happennext = clean_happen_next(patient_happennext),
+      patient_worktogether = clean_work_together(patient_worktogether),
+      patient_coordinator = clean_yn(patient_coordinator),
+      patient_healthandwellbeing = clean_health_wellbeing(
+        patient_healthandwellbeing
+      ),
+      patient_satisfaction = clean_satisfaction(patient_satisfaction),
+      patient_healthimprovement = clean_health_improvement(
+        patient_healthimprovement
+      ),
+      aboutyou_sexuality = clean_sexuality(aboutyou_sexuality),
+      aboutyou_ltc = clean_yn_ns(aboutyou_ltc),
+      aboutyou_employment3 = clean_hot_encoded(aboutyou_employment3),
+      aboutyou_employment4 = clean_hot_encoded(aboutyou_employment4),
+      aboutyou_employment5 = clean_hot_encoded(aboutyou_employment5),
+      aboutyou_employment6 = clean_hot_encoded(aboutyou_employment6),
+      aboutyou_employment7 = clean_hot_encoded(aboutyou_employment7),
+      aboutyou_employment8 = clean_hot_encoded(aboutyou_employment8),
+      aboutyou_employment9 = clean_hot_encoded(aboutyou_employment9),
+      aboutyou_employment10 = clean_hot_encoded(aboutyou_employment10),
+      aboutyou_employment11 = clean_hot_encoded(aboutyou_employment11),
+      aboutyou_ethnicity = clean_ethnicity(aboutyou_ethnicity),
+      aboutyou_ethnicity_cat = categorise_ethnicity(aboutyou_ethnicity),
+      aboutyou_followup = clean_yn(aboutyou_followup)
+    ) |>
+    # drop some fields that contain no useful information
+    dplyr::select(-c(patient_last2month11, aboutyou_employment12)) |>
+    # join in some gp-based geography
+    dplyr::left_join(
+      y = df_gp,
+      by = dplyr::join_by(x$gp_code == y$gp_id)
+    ) |>
+    # calculate EQ-5D-3L values (health states)
+    q02_eq5d_healthstate()
+
+  # save the data for future reloading
+  store_df(df = df)
+
+  # return
+  return(df)
+}
+
+#' Calculate EQ-5D-3L healthstates
+#'
+#' @param df Tibble of survey data
+#'
+#' @returns Tibble containing the data in `df` with additional columns showing individual scores by EQ-5D domain:
+#' - `MO` = Mobility
+#' - `SC` = Looking after myself
+#' - `UA` = Doing usual activities
+#' - `PD` = Pain or discomfort
+#' - `AD` = Feeling worried, sad or unhappy
+#'
+#' Additionaly:
+#' - `eq5d_scores` = concatenated values from each of the domains, e.g. `11123`
+#' - `eq5d_value` = the healthstate value (EQ-5D value) which reflects how good or bad a health state is according to the preferences of the general population of the UK.
+q02_eq5d_healthstate <- function(df) {
+  # instantiate a progress bar
+  cli::cli_progress_message(msg = "EQ-5D-3L: preparing data (1m est)")
+
+  # prepare data
+  df_rtn <-
+    df |>
+    dplyr::mutate(
+      # convert each response to a number
+      MO = patient_eq5d_1 |> convert_eq5d_text_to_value(),
+      SC = patient_eq5d_2 |> convert_eq5d_text_to_value(),
+      UA = patient_eq5d_3 |> convert_eq5d_text_to_value(),
+      PD = patient_eq5d_4 |> convert_eq5d_text_to_value(),
+      AD = patient_eq5d_5 |> convert_eq5d_text_to_value(),
+
+      # concatenate responses to form a score
+      eq5d_scores = paste0(MO, SC, UA, PD, AD) |> as.integer(),
+    )
+
+  cli::cli_progress_message(msg = "EQ-5D-3L: calculating value (1m est)")
+  # calculate EQ-5D scores
+  df_rtn <-
+    df_rtn |>
+    dplyr::mutate(
+      # convert the score to a UK-coded healthstate (1 = Good, < 0 = Bad)
+      eq5d_value = eq5d::eq5d(
+        scores = eq5d_scores,
+        version = "3L",
+        type = "TTO",
+        country = "UK",
+        ignore.invalid = TRUE
+      )
+    )
+
+  # return
+  return(df_rtn)
+}
+
+# storing analyses ------------------------------------------------------------
+save_plot <- function(p, filename) {
+  path_base <- here::here(
+    ".secret",
+    "data",
+    "index",
+    "analysis_resources"
+  )
+
+  saveRDS(
+    object = p,
+    file = file.path(path_base, glue::glue("{filename}.rds"))
+  )
+
+  ggplot2::ggsave(
+    plot = p,
+    filename = file.path(path_base, glue::glue("{filename}.svg")),
+    units = "cm",
+    width = 40,
+    height = 20
+  )
+
+  return(invisible(filename))
+}
+
+load_plot <- function(filename, type = c("svg", "rds")) {
+  type <- match.arg(type)
+
+  path_base <- here::here(
+    ".secret",
+    "data",
+    "index",
+    "analysis_resources"
+  )
+
+  if (type == "svg") {
+    return(
+      file.path(path_base, glue::glue("{filename}.svg"))
+    )
+  }
+
+  readRDS(
+    file = file.path(path_base, glue::glue("{filename}.rds"))
+  )
+}
 
 # questions -------------------------------------------------------------------
 q02_eq5d_plot <- function(df, ss, remove_nas = TRUE) {
@@ -643,54 +846,239 @@ q02_eq5d_plot <- function(df, ss, remove_nas = TRUE) {
   return(list(df = df_rtn, plot = p))
 }
 
-#' Calculate EQ-5D-3L healthstates
-#'
-#' @param df Tibble of survey data
-#'
-#' @returns Tibble containing the data in `df` with additional columns showing individual scores by EQ-5D domain:
-#' - `MO` = Mobility
-#' - `SC` = Looking after myself
-#' - `UA` = Doing usual activities
-#' - `PD` = Pain or discomfort
-#' - `AD` = Feeling worried, sad or unhappy
-#'
-#' Additionaly:
-#' - `eq5d_scores` = concatenated values from each of the domains, e.g. `11123`
-#' - `eq5d_value` = the healthstate value (EQ-5D value) which reflects how good or bad a health state is according to the preferences of the general population of the UK.
-q02_eq5d_healthstate <- function(df) {
-  # instantiate a progress bar
-  cli::cli_progress_message(msg = "EQ-5D-3L: preparing data (1m est)")
-
-  # prepare data
-  df_rtn <-
-    df |>
+# show a stacked bar chart showing the proportions of respondents with:
+# - no problems on any dimension,
+# - severe problems on all dimensions
+# - those with problems on at least one dimension
+# The plot is annotated with labels, proportions and number of respondents
+q02_eq5d_extremes <- function(df) {
+  # get a summary table with the data
+  df <- df |>
     dplyr::mutate(
-      # convert each response to a number
-      MO = patient_eq5d_1 |> convert_eq5d_text_to_value(),
-      SC = patient_eq5d_2 |> convert_eq5d_text_to_value(),
-      UA = patient_eq5d_3 |> convert_eq5d_text_to_value(),
-      PD = patient_eq5d_4 |> convert_eq5d_text_to_value(),
-      AD = patient_eq5d_5 |> convert_eq5d_text_to_value(),
+      eq5d_cat = dplyr::case_when(
+        eq5d_scores == 11111 ~ "No problems on any dimension",
+        eq5d_scores == 33333 ~ "Severe problems on all dimensions",
+        .default = "Problems on at least one dimension"
+      ) |>
+        forcats::fct(
+          levels = c(
+            "No problems on any dimension",
+            "Problems on at least one dimension",
+            "Severe problems on all dimensions"
+          )
+        )
+    ) |>
+    srvyr::as_survey_design(weights = weight) |>
+    srvyr::group_by(eq5d_cat) |>
+    srvyr::summarise(
+      # n = srvyr::survey_total(vartype = NULL),
+      n = srvyr::unweighted(srvyr::n()),
+      p = srvyr::survey_prop(vartype = NULL)
+    ) |>
+    srvyr::ungroup() |>
+    dplyr::mutate(label = scales::percent(x = p, accuracy = 0.1))
 
-      # concatenate responses to form a score
-      eq5d_scores = paste0(MO, SC, UA, PD, AD) |> as.integer(),
-    )
-
-  cli::cli_progress_message(msg = "EQ-5D-3L: calculating value (1m est)")
-  # calculate EQ-5D scores
-  df_rtn <-
-    df_rtn |>
-    dplyr::mutate(
-      # convert the score to a UK-coded healthstate (1 = Good, < 0 = Bad)
-      eq5d_value = eq5d::eq5d(
-        scores = eq5d_scores,
-        version = "3L",
-        type = "TTO",
-        country = "UK",
-        ignore.invalid = TRUE
+  # plot this
+  p <- df |>
+    ggplot2::ggplot(
+      mapping = ggplot2::aes(y = p, x = "", fill = eq5d_cat)
+    ) +
+    ggplot2::geom_col(width = 0.8) +
+    ggplot2::coord_flip() +
+    ggplot2::scale_fill_manual(
+      values = c(
+        "No problems on any dimension" = "#2ed573",
+        "Problems on at least one dimension" = "#ecf0f1",
+        "Severe problems on all dimensions" = "#ff4757"
       )
+    ) +
+    # annotate red
+    ggplot2::annotate(
+      geom = "text",
+      y = 0.1,
+      x = 1.5,
+      label = "Severe problems on all dimensions\n(5.0%, 12.0k respondents)",
+      hjust = 0,
+      size = 8
+    ) +
+    ggplot2::annotate(
+      geom = "curve",
+      x = 1.5,
+      y = 0.1,
+      xend = 1.4,
+      yend = 0.03,
+      arrow = ggplot2::arrow(length = ggplot2::unit(0.2, "cm")),
+      curvature = -0.4
+    ) +
+    # annotate green
+    ggplot2::annotate(
+      geom = "text",
+      y = 0.9,
+      x = 0.5,
+      label = "No problems on any dimension\n(6.5%, 22.1k respondents)",
+      hjust = 1,
+      size = 8
+    ) +
+    ggplot2::annotate(
+      geom = "curve",
+      x = 0.5,
+      y = 0.9,
+      xend = 0.6,
+      yend = 0.97,
+      arrow = ggplot2::arrow(length = ggplot2::unit(0.2, "cm")),
+      curvature = -0.4
+    ) +
+    # annotate grey
+    ggplot2::annotate(
+      geom = "text",
+      label = "Problems on at least one dimension\n(88.5%, 260.0k respondents)",
+      x = 1,
+      y = 0.5,
+      size = 8
+    ) +
+    ggplot2::theme_void(base_size = 16) +
+    ggplot2::theme(legend.position = "none") +
+    ggplot2::labs(
+      title = "Very few respondents were at either extreme of the EQ-5D scale",
+      caption = "Proportions are weighted, counts of respondents show unweighted respondent counts"
     )
 
   # return
-  return(df_rtn)
+  return(list(df = df, plot = p))
+}
+
+q02_eq5d_distribution_plot <- function(
+  df,
+  group_var = NULL,
+  str_title = NULL,
+  str_subtitle = NULL,
+  title_wrap = 120,
+  y_val = 1.8
+) {
+  # define grouping variables for the summary table
+  grouping_vars <- c(group_var, "eq5d_band")
+
+  # construct a title (if not already supplied)
+  if (is.null(str_title)) {
+    if (is.null(group_var)) {
+      str_title <- "Density plot of EQ-5D-3L health utility values"
+    } else {
+      str_title <- glue::glue(
+        "Density plot of EQ-5D-3L utility values by {group_var}"
+      )
+    }
+  }
+  str_title <- stringr::str_wrap(string = str_title, width = title_wrap)
+
+  # construct a subtitle (if not already supplied)
+  # if (is.null(str_subtitle)) {
+  #   str_subtitle <- "none"
+  # } else if (str_subtitle == "default") {
+  #   str_subtitle <- "EQ-5D-3L health states can be summarised by a single number (EQ-5D-3L value) which reflects how good or bad a health state is according to the preferences of the general population"
+  # }
+  # str_subtitle <- stringr::str_wrap(string = str_subtitle, width = title_wrap)
+
+  if (is.null(str_subtitle)) {
+    str_subtitle <- NULL
+  } else if (identical(str_subtitle, "default")) {
+    str_subtitle <- "EQ-5D-3L health states can be summarised by a single number (EQ-5D-3L value) which reflects how good or bad a health state is according to the preferences of the general population"
+    str_subtitle <- stringr::str_wrap(string = str_subtitle, width = title_wrap)
+  } else {
+    str_subtitle <- stringr::str_wrap(string = str_subtitle, width = title_wrap)
+  }
+
+  # calculate how many people are in each category - this will be used
+  # to provide summary figures in each eq5d_band in the chart
+  eq5d_summary <-
+    df |>
+    dplyr::filter(!is.na(eq5d_value)) |>
+    dplyr::mutate(
+      eq5d_band = cut(
+        eq5d_value,
+        breaks = c(-Inf, 0, 0.5, Inf),
+        labels = c("block1", "block2", "block3")
+      )
+    ) |>
+    srvyr::as_survey_design(weights = weight) |>
+    srvyr::group_by(srvyr::across(dplyr::any_of(grouping_vars))) |>
+    srvyr::summarise(
+      n = srvyr::survey_total(vartype = NULL),
+      p = srvyr::survey_mean(vartype = NULL)
+    ) |>
+    srvyr::ungroup() |>
+    dplyr::mutate(
+      # prepare labels
+      p_c = scales::percent(p, accuracy = 0.1),
+      label = glue::glue("{p_c} of respondents"),
+      # prepare locations
+      y_pos = y_val,
+      x_pos = dplyr::recode_values(
+        x = eq5d_band,
+        "block1" ~ -0.29,
+        "block2" ~ 0.25,
+        "block3" ~ 0.75,
+        default = 1
+      ),
+      weight = 1
+    )
+
+  # plot the density plot
+  p <-
+    df |>
+    # remove null values (where we have incomplete information)
+    dplyr::filter(!is.na(eq5d_value)) |>
+    ggplot2::ggplot(mapping = ggplot2::aes(x = eq5d_value, weight = weight)) +
+    # add reference lines at 0 and 0.5
+    ggplot2::geom_vline(xintercept = 0, colour = "#b71540", alpha = 0.5) +
+    ggplot2::geom_vline(xintercept = 0.5, colour = "#079992", alpha = 0.5) +
+    # add text describing the proportion of respondents in each group
+    ggplot2::geom_text(
+      data = eq5d_summary,
+      mapping = ggplot2::aes(x = x_pos, y = y_pos, label = label)
+    ) +
+    # add the density curve
+    ggplot2::geom_density(fill = "#6a89cc", alpha = 0.6) +
+    ggplot2::scale_x_continuous(
+      breaks = c(min(df$eq5d_value, na.rm = TRUE), 0, 0.5, 1),
+      labels = c(
+        min(df$eq5d_value, na.rm = TRUE) |> round(digits = 1),
+        0,
+        0.5,
+        1.0
+      )
+    ) +
+    ggplot2::theme_minimal(base_size = 16) +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      panel.grid.major.y = ggplot2::element_blank(),
+      axis.text.y = ggplot2::element_blank()
+    ) +
+    ggplot2::labs(
+      x = "EQ-5D-3L Value",
+      y = "",
+      title = str_title,
+      subtitle = str_subtitle,
+      caption = "Density plot of weighted EQ-5D-3L values with weighted proportions by arbitrary thresholds of 0.0 and 0.5"
+    )
+
+  # facet wrap if group_var provided
+  if (!is.null(group_var)) {
+    p <- p +
+      ggplot2::facet_wrap(
+        facets = ggplot2::vars(.data[[group_var]]),
+        ncol = 1
+      ) +
+      ggplot2::theme(
+        strip.text = ggplot2::element_text(
+          size = 16,
+          face = "bold",
+          hjust = 0,
+          lineheight = 0.8
+        ),
+        strip.placement = "inside"
+      )
+  }
+
+  # return the plot
+  return(list(df = eq5d_summary, plot = p))
 }
