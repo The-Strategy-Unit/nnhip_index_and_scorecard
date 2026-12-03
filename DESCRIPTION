@@ -50,6 +50,7 @@ Imports:
     shiny,
     srvyr,
     stringr,
+    svglite,
     tibble,
     tidyr,
     zoo
