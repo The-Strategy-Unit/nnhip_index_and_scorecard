@@ -670,7 +670,7 @@ q02_eq5d_healthstate <- function(df) {
 }
 
 # storing analyses ------------------------------------------------------------
-save_plot <- function(p, filename) {
+save_plot <- function(p, filename, height = 20) {
   path_base <- here::here(
     ".secret",
     "data",
@@ -688,7 +688,7 @@ save_plot <- function(p, filename) {
     filename = file.path(path_base, glue::glue("{filename}.svg")),
     units = "cm",
     width = 40,
-    height = 20
+    height = height
   )
 
   return(invisible(filename))
