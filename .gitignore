@@ -250,3 +250,14 @@ pyrightconfig.json
 # NNHIP-specific exclusions
 /.quarto/
 .secret/
+outputs/reporting_app/ui.R
+R/explore_nnhip_index.R
+outputs/charts/care_coord_no.svg
+outputs/charts/care_coord_yes.svg
+outputs/charts/dose_response.svg
+outputs/charts/model.svg
+outputs/index_summary/index_report_eq5d.html
+outputs/index_summary/.posit/publish/index_summary_eq5d-3U0M.toml
+outputs/index_summary/.posit/publish/index_summary_eq5d-MNTL.toml
+outputs/index_summary/.posit/publish/deployments/deployment-GOU8.toml
+outputs/index_summary/.posit/publish/deployments/deployment-USBO.toml
