@@ -1082,3 +1082,229 @@ q02_eq5d_distribution_plot <- function(
   # return the plot
   return(list(df = eq5d_summary, plot = p))
 }
+
+# make a histogram of eq-vas scores to illustrate the distribution
+# optional emphasis on either whole numbers "whole" or on intermediate
+# numbers "small"
+q03_eqvas_hist <- function(df, emphasis = c(NULL, "whole", "small")) {
+  match.arg(arg = emphasis)
+
+  # prepare df
+  df <- df |> dplyr::filter(!is.na(eq_vas))
+
+  # emphasise parts, as required
+  if (is.null(emphasis)) {
+    df <- df |> dplyr::mutate(emphasis = TRUE)
+  } else if (emphasis == "whole") {
+    df <- df |>
+      dplyr::mutate(emphasis = eq_vas %in% seq(from = 0, to = 100, by = 10))
+  } else if (emphasis == "small") {
+    df <- df |>
+      dplyr::mutate(emphasis = !eq_vas %in% seq(from = 0, to = 100, by = 5))
+  }
+
+  # construct the plot
+  p <- df |>
+    ggplot2::ggplot(
+      mapping = ggplot2::aes(x = eq_vas, weight = weight, fill = emphasis)
+    ) +
+    ggplot2::geom_histogram(binwidth = 1) +
+    ggplot2::scale_fill_manual(
+      values = c("TRUE" = "#6a89cc", "FALSE" = "#ecf0f1")
+    ) +
+    ggplot2::theme_minimal(base_size = 16) +
+    ggplot2::scale_x_continuous(breaks = seq(from = 0, to = 100, by = 10)) +
+    ggplot2::scale_y_continuous(
+      labels = scales::label_number(scale = 1 / 1000, suffix = "k")
+    ) +
+    ggplot2::theme(
+      panel.grid.minor.y = ggplot2::element_blank(),
+      legend.position = "none"
+    ) +
+    ggplot2::labs(
+      x = "EQ VAS score",
+      y = "Number of responses",
+      title = "Respondents tended to rate their health using round-number EQ-VAS scores",
+      caption = "Histogram of weighted EQ-VAS scores."
+    )
+
+  return(p)
+}
+
+# produce a heatmap showing correlation between eq-5d utility score
+# and eq-vas score. Optional trendline (se = TRUE)
+q03_eq5d_eqvas_heatmap <- function(
+  df,
+  type = c("point", "heatmap"),
+  se = FALSE,
+  str_title = ""
+) {
+  # validate parameters
+  type <- match.arg(type)
+
+  # if scatterplot, then sample from the data to avoid large file sizes
+  if (type == "point") {
+    df <- df |> dplyr::slice_sample(prop = 0.01)
+  }
+
+  # start the plot
+  p <-
+    df |>
+    # remove any records with blank values
+    dplyr::filter(!is.na(eq5d_value), !is.na(eq_vas)) |>
+    ggplot2::ggplot(
+      mapping = ggplot2::aes(x = eq5d_value, y = eq_vas)
+    ) +
+    ggplot2::theme_minimal(base_size = 16) +
+    ggplot2::theme(
+      panel.grid.major = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
+      legend.position = "none"
+    ) +
+    ggplot2::labs(
+      x = "EQ-5D utility value",
+      y = "EQ VAS score",
+      title = stringr::str_wrap(str_title, width = 120)
+    )
+
+  # decide on the type of plot
+  if (type == "point") {
+    p <- p +
+      ggplot2::geom_point(size = 8, alpha = 0.05)
+  } else if (type == "heatmap") {
+    p <- p +
+      ggplot2::geom_bin2d(bins = list(x = 55, y = 35)) +
+      ggplot2::scale_fill_gradient(
+        low = "#ffffff",
+        high = "#6a89cc",
+        na.value = "#fff"
+      )
+  }
+
+  # decide whether to add a trendline
+  if (se == TRUE) {
+    p <- p +
+      ggplot2::geom_smooth(
+        method = "gam",
+        formula = y ~ s(x, bs = "cs"),
+        se = TRUE,
+        colour = "#6a89cc",
+        linewidth = 3,
+        alpha = 0.5
+      )
+  }
+
+  return(p)
+}
+
+
+q03_eqvas_distribution_plot <- function(
+  df,
+  group_var = NULL,
+  str_title = NULL,
+  title_wrap = 120,
+  y_val = 1.8
+) {
+  # define grouping variables for the summary table
+  grouping_vars <- c(group_var, "eqvas_band")
+
+  # construct a title (if not already supplied)
+  if (is.null(str_title)) {
+    if (is.null(group_var)) {
+      str_title <- "Density plot of EQ-VAS scores"
+    } else {
+      str_title <- glue::glue(
+        "Density plot of EQ-VAS scores by {group_var}"
+      )
+    }
+  }
+  str_title <- stringr::str_wrap(string = str_title, width = title_wrap)
+
+  # calculate how many people are in each category - this will be used
+  # to provide summary figures in each eq5d_band in the chart
+  eqvas_summary <-
+    df |>
+    dplyr::filter(!is.na(eq_vas)) |>
+    dplyr::mutate(
+      eqvas_band = cut(
+        eq_vas,
+        breaks = c(-Inf, 50, Inf),
+        labels = c("Below 50", "50 and above")
+      )
+    ) |>
+    srvyr::as_survey_design(weights = weight) |>
+    srvyr::group_by(srvyr::across(dplyr::any_of(grouping_vars))) |>
+    srvyr::summarise(
+      n = srvyr::survey_total(vartype = NULL),
+      p = srvyr::survey_mean(vartype = NULL)
+    ) |>
+    srvyr::ungroup() |>
+    dplyr::mutate(
+      # prepare labels
+      p_c = scales::percent(p, accuracy = 0.1),
+      label = glue::glue("{p_c} of respondents"),
+      # prepare locations
+      y_pos = y_val,
+      x_pos = dplyr::recode_values(
+        x = eqvas_band,
+        "Below 50" ~ 25,
+        "50 and above" ~ 75,
+        default = 1
+      ),
+      weight = 1
+    )
+
+  # plot the density plot
+  p <-
+    df |>
+    # remove null values (where we have incomplete information)
+    dplyr::filter(!is.na(eq_vas)) |>
+    ggplot2::ggplot(mapping = ggplot2::aes(x = eq_vas, weight = weight)) +
+    # add reference line
+    ggplot2::geom_vline(xintercept = 50, colour = "#b71540", alpha = 0.5) +
+    # add text describing the proportion of respondents in each group
+    ggplot2::geom_text(
+      data = eqvas_summary,
+      mapping = ggplot2::aes(x = x_pos, y = y_pos, label = label)
+    ) +
+    # add the density curve
+    ggplot2::geom_density(fill = "#6a89cc", alpha = 0.6, adjust = 1) +
+    ggplot2::scale_x_continuous(
+      breaks = c(0, 50, 100),
+      labels = c(0, 50, 100)
+    ) +
+    ggplot2::theme_minimal(base_size = 16) +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      panel.grid.major.y = ggplot2::element_blank(),
+      axis.text.y = ggplot2::element_blank()
+    ) +
+    ggplot2::labs(
+      x = "EQ-VAS Score",
+      y = "",
+      title = str_title,
+      # subtitle = str_subtitle,
+      caption = "Density plot of weighted EQ-VAS scores with weighted proportions by arbitrary threshold 50"
+    )
+
+  # facet wrap if group_var provided
+  if (!is.null(group_var)) {
+    p <- p +
+      ggplot2::facet_wrap(
+        facets = ggplot2::vars(.data[[group_var]]),
+        ncol = 1
+      ) +
+      ggplot2::theme(
+        strip.text = ggplot2::element_text(
+          size = 16,
+          face = "bold",
+          hjust = 0,
+          lineheight = 0.8
+        ),
+        strip.placement = "inside"
+      )
+  }
+
+  # return the plot
+  return(list(df = eqvas_summary, plot = p))
+}
