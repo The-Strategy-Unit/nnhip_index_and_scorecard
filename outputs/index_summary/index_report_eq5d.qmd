@@ -3,7 +3,7 @@ title-block-banner: true
 title: |
   ![](images/su_logo_yellow_medium.png){width=2cm}
   Neighbourhood Index
-subtitle: Exploring survey responses to EQ-5D questions of quality of life  
+subtitle: Health-related quality of life among Neighbourhood Index respondents 
 # author: The Strategy Unit
 
 format: 
@@ -18,7 +18,6 @@ format:
       narrative-text-color-overlay: "#0a3d62"
     embed-resources: true
 theme: 
-  # light: morph
   light: sandstone
 ---
 
@@ -33,21 +32,143 @@ path_base <- here::here(
   )
 ```
 
-# What can EQ-5D tell us about the health of neighbourhood health respondents?
+This report explores how respondents described their health and wellbeing through the EQ-5D and EQ-VAS questions.
 
-EQ-5D is a widely used measure of health-related quality of life, capturing people's experiences across five dimensions of health:  
+↓ Scroll to explore
 
-- mobility,  
-- self-care,  
-- usual activities,   
-- pain or discomfort,  
-- emotional wellbeing.  
 
-These responses can be converted into a single utility value that summarises how respondents are feeling overall.
+# Key findings at a glance
 
-This exploratory analysis follows that journey from questionnaire responses to health utility scores. Along the way, it examines which groups of respondents appear to experience the poorest outcomes and highlights patterns that could be explored in greater depth in future work.
+:::{.cr-section layout="overlay-center"}
 
-Scroll to begin ↓
+:::{focus-on="cr-es-learn"}
+## Measuring quality of life
+### What did we learn from this survey?
+
+This analysis explored two measures of health-related quality of life:  
+
+- EQ-5D utility values  
+- EQ-VAS self-reported health scores  
+
+Despite measuring health in different ways, both measures told a remarkably similar story.
+:::
+:::{#cr-es-learn .scale-to-fill}
+```{r}
+#| label: nnhip_es_1
+knitr::include_graphics(file.path(path_base, "exec_summary_1_venn.svg"))
+```
+:::
+
+
+:::{focus-on="cr-es-qol"}
+## Different responses
+### Many respondents reported poor health-related quality of life
+
+The EQ-5D utility distribution was polarised. 
+
+A substantial proportion of respondents had health states valued below zero, while another large group reported relatively high utility values.  
+
+Relatively few respondents fell in the middle of the distribution.
+:::
+:::{#cr-es-qol .scale-to-fill}
+```{r}
+#| label: nnhip_es_2
+knitr::include_graphics(file.path(path_base, "exec_summary_2_dist.svg"))
+```
+:::
+
+
+:::{focus-on="cr-es-heap"}
+## Clustered responses
+### Respondents viewed their health somewhat differently
+
+When asked directly to rate their health using EQ-VAS, responses clustered around familiar reference points such as 50, 60, 70 and 80.
+
+Unlike EQ-5D utility values, the most common response was 50.
+
+Most responses were concentrated in the upper half of the scale.
+:::
+:::{#cr-es-heap .scale-to-fill}
+```{r}
+#| label: nnhip_es_3
+knitr::include_graphics(file.path(path_base, "exec_summary_3_qol.svg"))
+```
+:::
+
+
+:::{focus-on="cr-es-subgroup"}
+## Subgroup analysis
+### Health needs mattered more than demographics
+
+The strongest differences in quality of life were associated with:
+
+✅ Long-term conditions  
+✅ Frailty  
+✅ Unpaid carer status  
+✅ Deprivation  
+
+Much smaller differences were observed by:
+
+🔲 Age  
+🔲 Sex  
+🔲 Ethnicity  
+:::
+:::{#cr-es-subgroup .scale-to-fill}
+```{r}
+#| label: nnhip_es_4
+knitr::include_graphics(file.path(path_base, "exec_summary_4_subgroup.svg"))
+```
+:::
+
+
+:::{focus-on="cr-es-implication" scale-by="2.5"}
+## Implications
+### What might this mean?
+
+The findings suggest that poorer quality of life among respondents may be driven more by health needs and wider social circumstances than demographic characteristics alone.
+
+Many respondents appear to be living with:
+
+- long-term health conditions  
+- frailty  
+- support needs  
+- socioeconomic disadvantage  
+
+These characteristics were consistently associated with poorer outcomes across both EQ-5D and EQ-VAS measures.
+:::
+:::{#cr-es-implication}
+```{r}
+#| label: nnhip_es_5
+knitr::include_graphics(file.path(path_base, "layered-waves-haikei.svg"))
+```
+:::
+
+
+:::{focus-on="cr-es-survey-p1"}
+## Explore the findings  
+
+The remainder of this report explores:  
+
+- how EQ-5D works  
+- how respondents answered the questions  
+- how health states were converted into utility values  
+- which groups reported the poorest outcomes  
+- how EQ-5D and EQ-VAS compare 
+:::
+:::{#cr-es-survey-p1}
+```{r}
+#| label: nnhip_es_6
+knitr::include_graphics(file.path(path_base, "nnhip_survey_p1.svg"))
+```
+:::
+
+
+
+
+:::
+<!-- End section -->
+
+
 
 # Introducing EQ-5D
 :::{.cr-section}
@@ -64,11 +185,11 @@ Rather than asking respondents to summarise their health with a single score, it
 :::{#cr-survey-eq5d .scale-to-fill}
 ```{r}
 #| label: nnhip_survey_p2
-knitr::include_graphics(file.path(path_base, "nnhip_survey_p2.png"))
+knitr::include_graphics(file.path(path_base, "nnhip_survey_p2.svg"))
 ```
 :::
 
-:::{focus-on="cr-survey-eq5d" pan-to="100%,110%" scale-by="5"}
+:::{focus-on="cr-survey-eq5d" pan-to="70%,60%" scale-by="3"}
 ##
 ### Five questions capture different aspects of health 
 
@@ -83,7 +204,7 @@ Respondents were asked about their:
 For each question they selected whether they had no problems, some problems or a lot of problems.
 :::
 
-:::{focus-on="cr-survey-eq5d" pan-to="100%,-40%" scale-by="5"}
+:::{focus-on="cr-survey-eq5d" pan-to="70%,-30%" scale-by="3"}
 ###
 ## Together these responses create a profile of health
 
@@ -93,6 +214,7 @@ These health states can later be converted into a single utility value which ref
 :::
 
 :::
+<!-- End section -->
 
 # What respondents told us
 :::{.cr-section}
@@ -120,7 +242,6 @@ Almost half of repsondents reported no problems looking after themselves, making
 knitr::include_graphics(load_plot(filename = "q02_eq5d_categories", type = "svg"))
 ```
 :::
-
 
 :::{focus-on="cr-eq5d_scoring_system"}
 ## 
@@ -194,6 +315,7 @@ knitr::include_graphics(load_plot(filename = "q02_eq5d_dist_all", type = "svg"))
 :::
 
 :::
+<!-- End section -->
 
 # Utility score distributions - subgroup analyses
 
@@ -249,7 +371,7 @@ Some differences were visible between ethnic groups, but no clear or consistent 
 
 The proportion of respondents with negative utility scores varied across group, although these differences were considerably smaller than those observed for other demographic characteristics.
 
-*231 additional records with missing ethnicities were removed from this analysis.*
+*157 additional records with missing ethnicities were removed from this analysis.*
 :::
 
 :::{#cr-eq5d_us_ethnicity .scale-to-fill}
@@ -310,7 +432,7 @@ By comparison, fewer than one-third of respondents without an unpaid carer fell 
 
 Of all subgroup analyses explored, unpaid carer status showed one of the strongest associations with EQ-5D utility.
 
-*2,205 additional records with a missing response to this question were removed from this analysis.*
+*1,831 additional records with a missing response to this question were removed from this analysis.*
 :::
 
 :::{#cr-eq5d_us_carer .scale-to-fill}
@@ -319,17 +441,39 @@ Of all subgroup analyses explored, unpaid carer status showed one of the stronge
 knitr::include_graphics(load_plot(filename = "q02_eq5d_dist_carer", type = "svg"))
 ```
 :::
+
+:::{focus-on="cr-eq5d_us_ltc"}
+## Long-term condition
+### Long-term conditions were strongly associated with EQ-5D utility scores
+
+Respondents who reported a long-term condition had markedly poorer EQ-5D utility scores than those who did not.
+
+The survey asked respondents whether they had a physical or mental health condition, disability or illness lasting, or expected to last, 12 months or more.
+
+Almost half of respondents with a long-term condition had utility values below zero, compared with only around one in fifteen respondents without a long-term condition.
+
+*240 additional records with a missing response to this question were removed from this analysis.*
 :::
+
+:::{#cr-eq5d_us_ltc .scale-to-fill}
+```{r}
+#| label: eq5d_dist_ltc
+knitr::include_graphics(load_plot(filename = "q02_eq5d_dist_ltc", type = "svg"))
+```
+:::
+
+:::
+<!-- End section -->
 
 :::{.cr-section layout="overlay-center"}
 
-:::{focus-on="cr-eq5d_us_summary"}
+:::{focus-on="cr-eq5d_us_summary" scale-by="2.5"}
 ## What factors were most strongly associated with health-related quality of life?
 
 After exploring EQ-5D utility scores across multiple groups, a clear pattern emerged.
 :::
 
-:::{focus-on="cr-eq5d_us_summary"}
+:::{focus-on="cr-eq5d_us_summary" scale-by="2.5"}
 ### Demographic characteristics
 
 **Age**, **sex** and **broad ethnic group** showed relatively little variation in EQ-5D utility scores.
@@ -338,21 +482,26 @@ While differences were visible, the overall shape of the distributions remained 
 
 ### Health status
 
-**Frailty** showed a much stronger relationship with health-related quality of life.
+The strongest patterns emerged for measures of underlying health status.
 
-Respondents with high frailty were substantially more likely to have utility values below zero and substantitally less likely to report higher utility values.
+Respondents reporting a **long-term condition** were substantially more likely to have utility values below zero and substantially less likely to report higher utility values.
+
+Similarly, respondents with **high frailty** were considerably more likely to have poorer EQ-5D utility scores than those with intermediate frailty.
 
 ### Social circumstances
 
-The clearest patterns emerged for **deprivation** and **unpaid carer** status.
+Clear patterns were also observed for **deprivation** and **unpaid carer** status.
 
 Respondents living in more deprived areas and those who reported having an unpaid carer, were markedly more likely to have lower EQ-5D utility values.
 :::
 
-:::{focus-on="cr-eq5d_us_summary"}
+:::{focus-on="cr-eq5d_us_summary" scale-by="2.5"}
 ## Key message
+###
 
 Taken together, these findings suggest that health-related quality of life was more strongly associated with **health status** and **social circumstances** than with demographic characteristics alone.
+
+The most pronounced differences in EQ-5D utility scores were observed for respondents with a **long-term condition**, those with **high frailty**, those living in more **deprived** areas and those who reported having an **unpaid carer**. 
 :::
 
 :::{#cr-eq5d_us_summary .scale-to-fill}
@@ -363,4 +512,429 @@ knitr::include_graphics(load_plot(filename = "blurry-gradient-haikei", type = "s
 :::
 
 :::
+<!-- End section -->
 
+# Introducing EQ-VAS
+
+:::{.cr-section}
+
+:::{focus-on="cr-survey-eqvas"}
+##
+### How did respondents rate their health?
+
+While the EQ-5D captures health across five specific dimensions, the EQ-VAS asks respondents a simpler question:
+
+> How would you rate your health today on a scale from 0 to 100, where 100 represents the best health you can imagine?
+:::
+
+:::{focus-on="cr-survey-eqvas" pan-to="70%,-90%" scale-by="3"}
+##
+### A different view of health-related quality of life  
+
+EQ VAS scores are conceptually different to the EQ-5D-3L values looked at above:  
+
+- EQ VAS scores represent the **individual respondent's** perception of their overall health, whereas  
+- EQ-5D-3L represent the value (or utility) which a **society** attaches to a given EQ-5D-3L health state.   
+:::
+
+:::{#cr-survey-eqvas .scale-to-fill}
+```{r}
+#| label: nnhip_survey_p2_vas
+knitr::include_graphics(file.path(path_base, "nnhip_survey_p2.svg"))
+```
+:::
+
+
+:::{focus-on="cr-survey-hist"}
+## How did respondents rate their health?
+
+### A wide range of health scores was reported
+
+Responses were recorded across the entire scale, from 0 through to 100.
+
+This suggests considerable variation in how respondents preceived their own health and wellbeing.
+
+*5,691 records with missing EQ-VAS scores were removed from this analysis.*
+:::
+
+:::{#cr-survey-hist}
+```{r}
+#| label: eqvas_hist
+knitr::include_graphics(load_plot(filename = "q03_eqvas_hist", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-hist-whole"}
+##
+### Many respondents chose familiar reference points
+
+Rather than using every possible score, respondents tended to select round numbers such as `50`, `60`, `70`, `80` and `90`.
+
+The most common response was `50`, which appears as a prominent peak in the distribution.
+:::
+
+:::{#cr-survey-hist-whole}
+```{r}
+#| label: eqvas_hist_whole
+knitr::include_graphics(load_plot(filename = "q03_eqvas_hist_whole", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-hist-small"}
+##
+### Few respondents chose detailed responses
+
+A smaller number of respondents provided a response that were not whole numbers or multiples of five. 
+
+These more precise responses tended to occur at the extremes of the distribution, particularly below 10 and close to 100.
+:::
+
+:::{#cr-survey-hist-small}
+```{r}
+#| label: eqvas_hist_small
+knitr::include_graphics(load_plot(filename = "q03_eqvas_hist_small", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-hist"}
+##
+### The EQ-VAS captures personal perceptions of health
+
+These patterns suggest that many respondents used the scale as a series of broad reference points rather than making fine distinctions between similar scores.
+
+The EQ-VAS therefore provides insight into how respondents view their own health, complementing the utility values derived from the five EQ-5D dimensions.
+:::
+
+:::{focus-on="cr-survey-hist"}
+### Do some groups consistently report better or worse health than others?
+
+The next sections explore how EQ-VAS scores varied by demographic characteristics, health needs and social circumstances.
+:::
+
+:::
+<!-- End section -->
+
+# EQ-VAS subgroup analyses
+
+:::{.cr-section}
+
+:::{focus-on="cr-survey-eqvas-ltc"}
+## Long-term conditions
+### Strongly associated with EQ-VAS
+
+Long-term condition status showed one of the strongest relationships with self-reported health.
+
+More than half of respondents reporting a long-term condition rated their health below 50, compared with fewer than one in five respondents without a long-term condition.
+
+Of all characteristics explored, long-term condition status was among the strongest indicators of lower EQ-VAS scores.
+
+*246 additional records with missing long-term condition status were removed from this analysis*
+:::
+:::{#cr-survey-eqvas-ltc .scale-to-fill}
+```{r}
+#| label: eqvas_dens_ltc
+knitr::include_graphics(load_plot(filename = "q03_eqvas_dens_ltc", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-eqvas-carer"}
+## Unpaid carer
+### Strongly associated with EQ-VAS
+
+The impact of unpaid carer status was striking.
+
+Almost seven in ten respondents who reported having an unpaid carer rated their health below 50, compared with just over four in ten respondents without an unpaid carer.
+
+This suggests a close relationship between support needs and lower self-reported health.
+
+*1,877 additional records with missing unpaid carer were removed from this analysis*
+:::
+:::{#cr-survey-eqvas-carer .scale-to-fill}
+```{r}
+#| label: eqvas_dens_carer
+knitr::include_graphics(load_plot(filename = "q03_eqvas_dens_carer", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-eqvas-imd"}
+## Deprivation
+### Self-reported health improved steadily across the deprivation spectrum
+
+Almost 60% of respondents living in the most deprived areas reported EQ-VAS scores below 50, compared with 43% of respondents in the least deprived areas.
+
+This suggests a strong socioeconomic gradient in perceived health.
+
+*39 additional records with missing deprivation quintile details were removed from this analysis*
+:::
+:::{#cr-survey-eqvas-imd .scale-to-fill}
+```{r}
+#| label: eqvas_dens_imd
+knitr::include_graphics(load_plot(filename = "q03_eqvas_dens_imd", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-eqvas-sex"}
+## Sex
+### Modest relationship
+
+Female respondents were slightly more likely to report EQ-VAS scores below 50 than male respondents.
+
+However, the differences were modest compared with those observed for long-term condition status, frailty, deprivation and unpaid carer status.
+
+*Five additional records with missing sex details were removed from this analysis*
+:::
+:::{#cr-survey-eqvas-sex .scale-to-fill}
+```{r}
+#| label: eqvas_dens_sex
+knitr::include_graphics(load_plot(filename = "q03_eqvas_dens_sex", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-eqvas-ethnicity"}
+## Broad ethnic group
+### Little variation
+
+While some variation was present between ethnic groups, no clear or consistent pattern emerged.
+
+Differences were relatively small compared with the much larger variation observed for health needs and social circumstances.
+
+*162 additional records with missing ethnicity details were removed from this analysis*
+:::
+:::{#cr-survey-eqvas-ethnicity .scale-to-fill}
+```{r}
+#| label: eqvas_dens_ethnicity
+knitr::include_graphics(load_plot(filename = "q03_eqvas_dens_ethnicity", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-eqvas-age"}
+## Age group
+### Surprising relationship
+
+Contrary to expectation, younger and middle-aged respondents were slightly more likely to report EQ-VAS scores below 50 than respondents aged 55 years and over.
+
+The reasons for this pattern are unclear and may warrant further investigation.
+
+Overall, age showed a much weaker relationship with self-reported health than long-term condition status, frailty, deprivation or unpaid carer status.
+
+*Twelve additional records with missing age details were removed from this analysis*
+:::
+:::{#cr-survey-eqvas-age .scale-to-fill}
+```{r}
+#| label: eqvas_dens_age
+knitr::include_graphics(load_plot(filename = "q03_eqvas_dens_age", type = "svg"))
+```
+:::
+
+:::
+<!-- End section -->
+
+:::{.cr-section layout="overlay-center"}
+
+:::{focus-on="cr-eqvas-summary" scale-by="2.5"}
+## EQ-VAS and EQ-5D measures
+### Conclusion
+
+Despite measuring health in different ways, the EQ-VAS and EQ-5D utility analyses led to strikingly similar conclusions.
+
+### Key findings
+The strongest associations were observed for **long-term conditions**, **frailty**, **deprivation** and **unpaid carer status**, while **age**, **sex** and **ethnicity** explained relatively little variation.
+
+Together, these findings suggest that health-related quality of life was more strongly associated with health needs and social circumstances than with demographic characteristics alone.
+
+:::
+:::{#cr-eqvas-summary .scale-to-fill}
+```{r}
+#| label: eqvas_summary
+knitr::include_graphics(load_plot(filename = "blurry-gradient-haikei", type = "svg"))
+```
+:::
+
+:::
+<!-- End section -->
+
+# How closely do EQ-VAS and EQ-5D agree?
+
+:::{.cr-section}
+
+:::{focus-on="cr-survey-eq5d-compare-eq"}
+##
+### 
+The EQ-VAS and EQ-5D utility scores aim to measure similar concepts, but from different perspectives.
+
+The EQ-VAS asks respondents to rate their own health on a scale of 0 to 100, while the EQ-5D utility score is derived from responses across five dimensions of health and weighted according to societal preferences. Both measures are included in the survey.
+
+The following charts explore the relationship between these two measures
+:::
+:::{#cr-survey-eq5d-compare-eq .scale-to-fill}
+```{r}
+#| label: nnhip_survey_p2_comparing_eqvas_eq5d
+knitr::include_graphics(file.path(path_base, "nnhip_survey_p2.svg"))
+```
+:::
+
+:::{focus-on="cr-survey-eq5d_eqvas_point"}
+## 
+### Looking for a signal
+
+Each point represents a respondent's EQ-VAS score and EQ-5D utility value.
+
+The large number of responses creates substantial overlap between points, making it difficult to determine whether a relationship exists.
+
+### The challenge of overplotting
+
+Both measures take a limited number of commonly reported values, creating visible bands across the chart.
+
+The EQ-VAS is particularly affected by respondents' tendency to favour round-number scores such as 50, 60, 70 and 80.
+:::
+:::{#cr-survey-eq5d_eqvas_point}
+```{r}
+#| label: eqvas_eq5d_eqvas_point
+knitr::include_graphics(load_plot(filename = "q03_eq5d_eqvas_heatmap1", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-eq5d_eqvas_heatmap2"}
+## 
+### Where do respondents cluster?
+Aggregating responses into two-dimensional bins makes the underlying structure easier to see.
+
+The highest concentrations of respondents appear along a diagonal pattern running from lower-left to upper-right.
+
+### A broad association emerges
+Respondents with lower EQ-5D utility values tended to report lower EQ-VAS scores, while respondents with higher utility values tended to report higher EQ-VAS scores.
+
+However, substantial variation remains within each part of the distribution.
+:::
+:::{#cr-survey-eq5d_eqvas_heatmap2}
+```{r}
+#| label: eqvas_eq5d_eqvas_heatmap2
+knitr::include_graphics(load_plot(filename = "q03_eq5d_eqvas_heatmap2", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-eq5d-eqvas-heatmap3"}
+##
+### The overall trend
+Adding a smoothed trend line highlights the average relationship between the two measures.
+
+The relationship is clearly positive: respondents describing better health states using EQ-5D generally rated their own health more highly on the EQ-VAS scale.
+
+### Not all respondents view their health in the same way
+Although the trend is clear, respondents with very similar EQ-5D utility values often reported quite different EQ-VAS scores.
+
+This suggests that personal assessments of health capture additional information beyond that represented by the EQ-5D utility score alone.
+:::
+:::{#cr-survey-eq5d-eqvas-heatmap3}
+```{r}
+#| label: eqvas_eq5d_eqvas_heatmap3
+knitr::include_graphics(load_plot(filename = "q03_eq5d_eqvas_heatmap3", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-eq5d-eqvas-summary" scale-by="2.5"}
+##
+### The EQ-VAS and EQ-5D measures tell similar, but not identical, stories
+
+Respondents who described poorer health states generally reported lower EQ-VAS scores.
+
+However, personal health ratings varied considerably even among respondents with similar EQ-5D utility values, suggesting that the two measures provide complementary perspectives on health-related quality of life.
+
+The EQ-VAS asks respondents to rate their health today on a scale from 0 to 100, while the EQ-5D utility score is derived from responses across the five EQ-5D dimensions.
+:::
+:::{#cr-survey-eq5d-eqvas-summary}
+```{r}
+#| label: eq5d_eqvas_summary
+knitr::include_graphics(load_plot(filename = "blurry-gradient-haikei", type = "svg"))
+```
+:::
+:::
+<!-- End section -->
+
+# Final reflections
+:::{.cr-section layout="overlay-center"}
+
+:::{#cr-survey-conclusion}
+```{r}
+#| label: conclusion_1
+knitr::include_graphics(load_plot(filename = "blurry-gradient-haikei", type = "svg"))
+```
+:::
+
+:::{focus-on="cr-survey-conclusion" scale-by="3"}
+# 
+## What have we learned?  
+
+The survey collected two complementary measures of health-related quality of life.
+
+Although EQ-5D and EQ-VAS approach health from different perspectives, both produced remarkably consistent findings.
+
+## A population with complex health needs  
+
+Many respondents reported:  
+
+- mobility limitations  
+- difficulties with daily activities  
+- pain or discomfort  
+- emotional wellbeing challenges  
+
+A substantial proportion also reported health states that attracted negative EQ-5D utility values.  
+
+The EQ-5D questionnaire captures those experiences across five dimensions of health.  
+:::
+
+:::{focus-on="cr-survey-conclusion" scale-by="3"}
+## Factors considered:
+### Health needs mattered  
+
+The strongest differences were observed among respondents with:  
+- long-term conditions  
+- high frailty  
+
+Respondents in these groups consistently reported poorer outcomes across both EQ-5D and EQ-VAS measures.  
+
+Long-term conditions and frailty are recorded as respondent health characteristics within the survey.
+
+### Social circumstances mattered too  
+
+Strong relationships were also observed for:  
+- deprivation  
+- unpaid carer status  
+
+These findings suggest that qualty of life is shaped not only by health conditions themselves but also by wider social circumstances.  
+
+The survey includes both unpaid carer status and geographical indicators such as deprivation.  
+:::
+
+:::{focus-on="cr-survey-conclusion" scale-by="3"}
+# 
+## Questions for future analysis
+
+This exploratory analysis raises several questions that could be examined in more detail:  
+
+- Why do older respondents report similar or better outcomes than younger groups?  
+- How do quality-of-life measures relate to wellbeing and health confidence?  
+- Which combinations of health needs and social circumstances are associated with the poorest outcomes?  
+- How do local areas and neighbourhoods differ?  
+
+The survey also includes measures of health confidence, wellbeing, service experience and social determinants that may help explain these patterns.  
+
+:::
+
+:::{focus-on="cr-survey-conclusion" scale-by="4"}
+#
+## Key takeaway  
+
+Health-related quality of life appeared to be influenced more strongly by **health needs** and **social circumstances** than by demographic characteristics alone.  
+
+Across both EQ-5D and EQ-VAS, the groups most consistently associated with poorer outcomes were respondents with:  
+- long-term conditions  
+- high frailty  
+- an unpaid carer  
+- higher levels of deprivation  
+
+:::
+
+
+:::
+<!-- End section -->
