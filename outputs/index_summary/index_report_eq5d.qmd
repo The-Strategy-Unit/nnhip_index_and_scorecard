@@ -2,8 +2,8 @@
 title-block-banner: true
 title: |
   ![](images/su_logo_yellow_medium.png){width=2cm}
-  Neighbourhood Index
-subtitle: Health-related quality of life among Neighbourhood Index respondents 
+  Neighbourhood Health Survey
+subtitle: Health-related quality of life among Neighbourhood Health Survey respondents 
 # author: The Strategy Unit
 
 format: 
@@ -17,6 +17,7 @@ format:
       narrative-background-color-overlay: "#f8f9fa"
       narrative-text-color-overlay: "#0a3d62"
     embed-resources: true
+    smooth-scroll: true
 theme: 
   light: sandstone
 ---
@@ -32,12 +33,113 @@ path_base <- here::here(
   )
 ```
 
+
+:::{.cr-section layout="overlay-center"}
+:::{focus-on="cr-banner" scale-by="1.8"}
 This report explores how respondents described their health and wellbeing through the EQ-5D and EQ-VAS questions.
 
-↓ Scroll to explore
+# ↓ Scroll to explore
+:::
+:::{#cr-banner}
+```{r}
+#| label: nnhip_banner
+knitr::include_graphics(file.path(path_base, "banner.svg"))
+```
+:::
+:::
+<!-- End section -->
+
+<!-- # Understanding the survey -->
+
+:::{.cr-section layout="overlay-center"}
+
+:::{focus-on="cr-blue-dropshadow" scale-by="1.8"}
+# Understanding the survey  
+## A survey of people with complex health and care needs  
+
+This report analyses responses from NHS England's **Neighbourhood Health Survey**.  
+
+The survey was designed to understand both experiences of care and health-related quality of life among people with more complex health and care needs.  
+
+It includes questions on:  
+- EQ-5D  
+- EQ-VAS  
+- wellbeing  
+- health confidence  
+- care coordination  
+- long-term conditions  
+
+The survey questionnaire includes derived measures such as:  
+- frailty category  
+- age group  
+- deprivation  
+- survey weight  
+
+:::
+:::{#cr-blue-dropshadow}
+```{r}
+#| label: nnhip_blue_bg
+knitr::include_graphics(file.path(path_base, "blue_bg_dropshadow.svg"))
+```
+:::
+
+:::{focus-on="cr-blue-dropshadow" scale-by="1.8"}
+# Who was invited?  
+## People living with frailty  
+
+Participants were identified using the **Hospital Frailty Risk Score (HFRS)**, a tool that uses hospital diagnostic information to identify people at increased risk of frailty and adverse outcomes.  
+
+The survey focused on people with *intermediate* and *high* frailty risk rather than the general population.
+:::
+
+:::{focus-on="cr-blue-dropshadow" scale-by="1.8"}
+# A national survey  
+## Reaching people across England  
+
+Approximately **1.9 million people** identified as having intermediate or high frailty risk were invited to participate in the survey.  
+
+This report is based on around **300,000 completed patient questionnaires** returned through online and paper survey routes.  
+:::
+
+:::{focus-on="cr-blue-dropshadow" scale-by="1.8"}
+# Why use weighted responses?  
+## Adjusting for who responded  
+
+Not everybody who receives a survey chooses to respond.  
+
+The analyses within this report use survey weights supplied alongside the survey data to help ensure that the responding sample better reflects the underlying population invited to participate.  
+
+Weighting variables within the survey dataset included:  
+
+- age  
+- sex  
+- postcode  
+- ethnic group  
+- ICB of the person's home address  
+- level of frailty    
+
+:::
+
+:::{focus-on="cr-blue-dropshadow" scale-by="1.8"}
+# Important context  
+## These findings do not represent the general population  
+
+Because the survey specifically targetted people with intermediate and high frailty risk, the results should not be interpreted as describing the health of the wider population.  
+
+Instead, they provide insight into the experiences and quality of life of a population that is more likely to:  
+
+- live with long-term conditions  
+- require support from multiple sources  
+- experience frailty   
+- rely on informal care and social support  
+
+:::
+
+:::
+<!-- End section -->
 
 
-# Key findings at a glance
+# Key findings
 
 :::{.cr-section layout="overlay-center"}
 
@@ -62,13 +164,13 @@ knitr::include_graphics(file.path(path_base, "exec_summary_1_venn.svg"))
 
 :::{focus-on="cr-es-qol"}
 ## Different responses
-### Many respondents reported poor health-related quality of life
+### EQ-5D utility scores showed a polarised distribution  
 
-The EQ-5D utility distribution was polarised. 
+Around 40% of respondents had values below zero, a range that the UK public value as **worse than dead**.  
 
-A substantial proportion of respondents had health states valued below zero, while another large group reported relatively high utility values.  
+At the other end of the scale, a similarly large group reported utility values above 0.5.
 
-Relatively few respondents fell in the middle of the distribution.
+Relatively few respondents fell between these two groups.  
 :::
 :::{#cr-es-qol .scale-to-fill}
 ```{r}
@@ -80,13 +182,14 @@ knitr::include_graphics(file.path(path_base, "exec_summary_2_dist.svg"))
 
 :::{focus-on="cr-es-heap"}
 ## Clustered responses
-### Respondents viewed their health somewhat differently
+### EQ-VAS responses clustered around the middle of the scale  
 
-When asked directly to rate their health using EQ-VAS, responses clustered around familiar reference points such as 50, 60, 70 and 80.
+When asked to rate their own health using the EQ-VAS, on a scale from 0 to 100, respondents most commonly selected a score of **50**.  
 
-Unlike EQ-5D utility values, the most common response was 50.
+More generally, responses tended to cluster around familiar reference points such as 50, 60, 70 and 80.  
 
-Most responses were concentrated in the upper half of the scale.
+This contrasts with the EQ-5D utility scores, which showed a more polarised distribution with relatively few respondents in the middle of the scale.  
+
 :::
 :::{#cr-es-heap .scale-to-fill}
 ```{r}
@@ -125,16 +228,18 @@ knitr::include_graphics(file.path(path_base, "exec_summary_4_subgroup.svg"))
 ## Implications
 ### What might this mean?
 
-The findings suggest that poorer quality of life among respondents may be driven more by health needs and wider social circumstances than demographic characteristics alone.
+Across both EQ-5D and EQ-VAS measures, health needs and social circumstances showed stronger relationships with quality of life than demographic characteristics.  
 
-Many respondents appear to be living with:
+Many respondents appear to be living with:  
 
 - long-term health conditions  
 - frailty  
-- support needs  
-- socioeconomic disadvantage  
+- support needs   
+- socio-economic disadvantage  
 
-These characteristics were consistently associated with poorer outcomes across both EQ-5D and EQ-VAS measures.
+These characteristics were consistently associated with poorer outcomes across both measures.
+
+
 :::
 :::{#cr-es-implication}
 ```{r}
@@ -210,7 +315,7 @@ For each question they selected whether they had no problems, some problems or a
 
 Each combination of answers describes a unique health state. 
 
-These health states can later be converted into a single utility value which reflects how the UK public values that state of health.
+These health states can later be converted into a single **utility value** which reflects how the UK public values that state of health.
 :::
 
 :::
@@ -236,7 +341,7 @@ Approximately four in ten reported some problems and a similar proportion report
 Almost half of repsondents reported no problems looking after themselves, making self-care the strongest performing EQ-5D domain.
 :::
 
-:::{#cr-eq5d_1 .scale-to-fill}
+:::{#cr-eq5d_1}
 ```{r}
 #| label: eq5d_categories
 knitr::include_graphics(load_plot(filename = "q02_eq5d_categories", type = "svg"))
