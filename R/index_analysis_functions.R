@@ -715,6 +715,34 @@ load_plot <- function(filename, type = c("svg", "rds")) {
   )
 }
 
+# convenience functions -------------------------------------------------------
+# format a number for display with thresholds and accuracy rounding, e.g.
+# 5 = "n<=10"
+# 11 = "n=11"
+# 134 = "n=134"
+# 1500 = "n=1.5k"
+# 328323 = "n=328.3k"
+nnhip_pretty_num <- function(vec, threshold = 10, accuracy = 0.1) {
+  vec_rtn <- dplyr::case_when(
+    # suppress values
+    vec <= threshold ~ paste0("n<=", threshold),
+    # low numbers
+    vec < 1000 ~ paste0("n=", scales::number(x = vec, accuracy = 1)),
+    # all other numbers
+    .default = paste0(
+      "n=",
+      scales::number(
+        x = vec,
+        accuracy = accuracy,
+        scale = 1 / 1000,
+        suffix = "k"
+      )
+    )
+  )
+
+  return(vec_rtn)
+}
+
 # questions -------------------------------------------------------------------
 q02_eq5d_plot <- function(df, ss, remove_nas = TRUE) {
   # list out the questions involved in the EQ-5D
@@ -955,9 +983,6 @@ q02_eq5d_distribution_plot <- function(
   title_wrap = 120,
   y_val = 1.8
 ) {
-  # define grouping variables for the summary table
-  grouping_vars <- c(group_var, "eq5d_band")
-
   # construct a title (if not already supplied)
   if (is.null(str_title)) {
     if (is.null(group_var)) {
@@ -971,13 +996,6 @@ q02_eq5d_distribution_plot <- function(
   str_title <- stringr::str_wrap(string = str_title, width = title_wrap)
 
   # construct a subtitle (if not already supplied)
-  # if (is.null(str_subtitle)) {
-  #   str_subtitle <- "none"
-  # } else if (str_subtitle == "default") {
-  #   str_subtitle <- "EQ-5D-3L health states can be summarised by a single number (EQ-5D-3L value) which reflects how good or bad a health state is according to the preferences of the general population"
-  # }
-  # str_subtitle <- stringr::str_wrap(string = str_subtitle, width = title_wrap)
-
   if (is.null(str_subtitle)) {
     str_subtitle <- NULL
   } else if (identical(str_subtitle, "default")) {
@@ -986,6 +1004,28 @@ q02_eq5d_distribution_plot <- function(
   } else {
     str_subtitle <- stringr::str_wrap(string = str_subtitle, width = title_wrap)
   }
+
+  # add a count to the label in `group_var` (if supplied)
+  if (!is.null(group_var)) {
+    df <-
+      df |>
+      # calculate the number of respondents per group
+      dplyr::mutate(
+        n_count = dplyr::n() |> nnhip_pretty_num(),
+        .by = .data[[group_var]]
+      ) |>
+      # create a factor with the counts included in the level
+      dplyr::arrange(.data[[group_var]]) |>
+      dplyr::mutate(
+        group_var_new = forcats::fct_inorder(
+          f = glue::glue("{.data[[group_var]]} ({n_count})")
+        )
+      )
+  }
+
+  # define grouping variables for the summary table
+  # grouping_vars <- c(group_var, "eq5d_band")
+  grouping_vars <- c("group_var_new", "eq5d_band")
 
   # calculate how many people are in each category - this will be used
   # to provide summary figures in each eq5d_band in the chart
@@ -1065,7 +1105,8 @@ q02_eq5d_distribution_plot <- function(
   if (!is.null(group_var)) {
     p <- p +
       ggplot2::facet_wrap(
-        facets = ggplot2::vars(.data[[group_var]]),
+        # facets = ggplot2::vars(.data[[group_var]]),
+        facets = ggplot2::vars(group_var_new),
         ncol = 1
       ) +
       ggplot2::theme(
@@ -1205,9 +1246,6 @@ q03_eqvas_distribution_plot <- function(
   title_wrap = 120,
   y_val = 1.8
 ) {
-  # define grouping variables for the summary table
-  grouping_vars <- c(group_var, "eqvas_band")
-
   # construct a title (if not already supplied)
   if (is.null(str_title)) {
     if (is.null(group_var)) {
@@ -1219,6 +1257,27 @@ q03_eqvas_distribution_plot <- function(
     }
   }
   str_title <- stringr::str_wrap(string = str_title, width = title_wrap)
+
+  # add a count to the label in `group_var` (if supplied)
+  if (!is.null(group_var)) {
+    df <-
+      df |>
+      # calculate the number of respondents per group
+      dplyr::mutate(
+        n_count = dplyr::n() |> nnhip_pretty_num(),
+        .by = .data[[group_var]]
+      ) |>
+      # create a factor with the counts included in the level
+      dplyr::arrange(.data[[group_var]]) |>
+      dplyr::mutate(
+        group_var_new = forcats::fct_inorder(
+          f = glue::glue("{.data[[group_var]]} ({n_count})")
+        )
+      )
+  }
+
+  # define grouping variables for the summary table
+  grouping_vars <- c("group_var_new", "eqvas_band")
 
   # calculate how many people are in each category - this will be used
   # to provide summary figures in each eq5d_band in the chart
@@ -1284,14 +1343,15 @@ q03_eqvas_distribution_plot <- function(
       y = "",
       title = str_title,
       # subtitle = str_subtitle,
-      caption = "Density plot of weighted EQ-VAS scores with weighted proportions by arbitrary threshold 50"
+      caption = "Density plot of weighted EQ-VAS scores with weighted proportions by arbitrary threshold of 50"
     )
 
   # facet wrap if group_var provided
   if (!is.null(group_var)) {
     p <- p +
       ggplot2::facet_wrap(
-        facets = ggplot2::vars(.data[[group_var]]),
+        # facets = ggplot2::vars(.data[[group_var]]),
+        facets = ggplot2::vars(group_var_new),
         ncol = 1
       ) +
       ggplot2::theme(
