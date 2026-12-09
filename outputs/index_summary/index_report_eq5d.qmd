@@ -18,6 +18,7 @@ format:
       narrative-text-color-overlay: "#0a3d62"
     embed-resources: true
     smooth-scroll: true
+    linkcolor: "#0a3d62"
 theme: 
   light: sandstone
 ---
@@ -1039,6 +1040,27 @@ Across both EQ-5D and EQ-VAS, the groups most consistently associated with poore
 - higher levels of deprivation  
 
 :::
+
+
+:::
+<!-- End section -->
+
+
+:::{.cr-section layout="overlay-center"}
+:::{focus-on="cr-footer" scale-by="1.8"}
+# The Strategy Unit
+
+`r bsicons::bs_icon("link")` [https://www.strategyunitwm.nhs.uk/](https://www.strategyunitwm.nhs.uk/)   
+`r bsicons::bs_icon("linkedin")` [the-strategy-unit](https://uk.linkedin.com/company/the-strategy-unit)   
+`r bsicons::bs_icon("envelope")` [strategy.unit@nhs.net](mailto:strategy.unit@nhs.net)  
+:::
+:::{#cr-footer}
+```{r}
+#| label: footer
+knitr::include_graphics(load_plot(filename = "su_slide_export", type = "svg"))
+```
+:::
+
 
 
 :::
