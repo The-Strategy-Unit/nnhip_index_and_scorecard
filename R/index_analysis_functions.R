@@ -743,17 +743,25 @@ nnhip_pretty_num <- function(vec, threshold = 10, accuracy = 0.1) {
   return(vec_rtn)
 }
 
-# questions -------------------------------------------------------------------
-q02_eq5d_plot <- function(df, ss, remove_nas = TRUE) {
-  # list out the questions involved in the EQ-5D
-  vec_q <- c(
-    "patient_eq5d_1",
-    "patient_eq5d_2",
-    "patient_eq5d_3",
-    "patient_eq5d_4",
-    "patient_eq5d_5"
-  )
 
+#' Summarise weighted survey responses for one or more question
+#'
+#' @description
+#' Calculates weighted proportions and unweighted response counts for each response category within a set of survey quseions using a survey design object created from the supplied weights.
+#'
+#' @param df A tibble of data containing survey responses, a `weight` column, and a unique identifier column named `uid`
+#' @param ss A tibble containing the survey specification linking question name to a full description of the question as presented in the survey
+#' @param remove_nas Logical. If `TRUE` (default), missing responses are excluded from proportion and count calculations
+#' @param vec_q Character vector of column names identifying the survey questions to summarise
+#'
+#' @returns A tibble with one row per response category per question containing:
+#' - `col` Question column name
+#' - `question` Response category
+#' - `p` Weighted proportion of respondents selecting the category
+#' - `n` Unweighted count of respondents selecting the category
+#'
+#' @details Survey weights are taken from the `weight` column and applied using `srvyr::as_survey_design()`
+summarise_by_question <- function(df, ss, remove_nas = TRUE, vec_q = NULL) {
   # validate inputs
   stopifnot(
     all(vec_q %in% names(df)),
@@ -761,24 +769,21 @@ q02_eq5d_plot <- function(df, ss, remove_nas = TRUE) {
     "uid" %in% names(df)
   )
 
+  # convert to a survey object
+  df_srvy <- df |> srvyr::as_survey_design(weights = weight)
+
   # iterate over each question and summarise
   df_rtn <-
     purrr::map(
-      .progress = "EQ5D_calculation",
+      .progress = "Summarising by group",
       .x = vec_q,
       .f = \(.col) {
-        # select fields and convert to survey object
-        df_rtn <- df |>
-          dplyr::select(uid, weight, question = dplyr::all_of(.col)) |>
-          srvyr::as_survey_design(weights = weight)
-
-        # summarise responses
-        df_rtn <-
-          df_rtn |>
+        # select fields and summarise by each level
+        df_rtn <- df_srvy |>
+          srvyr::select(uid, weight, question = dplyr::all_of(.col)) |>
           srvyr::group_by(question) |>
           srvyr::summarise(
             p = srvyr::survey_prop(na.rm = remove_nas, proportion = TRUE),
-            # N = srvyr::survey_total(na.rm = remove_nas),
             n = srvyr::unweighted(srvyr::n(), na.rm = remove_nas)
           )
         tibble::tibble(col = .col, dat = list(df_rtn))
@@ -810,6 +815,36 @@ q02_eq5d_plot <- function(df, ss, remove_nas = TRUE) {
     # order questions in the order presented in the questionnaire
     dplyr::arrange(col) |>
     dplyr::mutate(question_wording = forcats::fct_inorder(f = question_wording))
+
+  # return the tibble
+  return(df_rtn)
+}
+
+# questions -------------------------------------------------------------------
+q02_eq5d_plot <- function(df, ss, remove_nas = TRUE) {
+  # list out the questions involved in the EQ-5D
+  vec_q <- c(
+    "patient_eq5d_1",
+    "patient_eq5d_2",
+    "patient_eq5d_3",
+    "patient_eq5d_4",
+    "patient_eq5d_5"
+  )
+
+  # validate inputs
+  stopifnot(
+    all(vec_q %in% names(df)),
+    "weight" %in% names(df),
+    "uid" %in% names(df)
+  )
+
+  # get a summary of responses by each factor level
+  df_rtn <- summarise_by_question(
+    df = df,
+    ss = ss,
+    remove_nas = remove_nas,
+    vec_q = vec_q
+  )
 
   # produce the plot
   p <-
@@ -1009,16 +1044,18 @@ q02_eq5d_distribution_plot <- function(
   if (!is.null(group_var)) {
     df <-
       df |>
+      # create a temporary grouping variable
+      dplyr::mutate(.group = .data[[group_var]]) |>
       # calculate the number of respondents per group
       dplyr::mutate(
         n_count = dplyr::n() |> nnhip_pretty_num(),
-        .by = .data[[group_var]]
+        .by = .group
       ) |>
       # create a factor with the counts included in the level
-      dplyr::arrange(.data[[group_var]]) |>
+      dplyr::arrange(.group) |>
       dplyr::mutate(
         group_var_new = forcats::fct_inorder(
-          f = glue::glue("{.data[[group_var]]} ({n_count})")
+          f = glue::glue("{.group} ({n_count})")
         )
       )
   }
@@ -1105,7 +1142,6 @@ q02_eq5d_distribution_plot <- function(
   if (!is.null(group_var)) {
     p <- p +
       ggplot2::facet_wrap(
-        # facets = ggplot2::vars(.data[[group_var]]),
         facets = ggplot2::vars(group_var_new),
         ncol = 1
       ) +
