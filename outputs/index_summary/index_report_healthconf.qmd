@@ -1,0 +1,1007 @@
+---
+title-block-banner: true
+title: |
+  ![](images/su_logo_yellow_medium.png){width=2cm}
+  Neighbourhood Health Survey
+subtitle: Health confidence and life satisfaction among Neighbourhood Health Survey respondents 
+
+format: 
+  closeread-html:
+    cr-style:
+      section-background-color: "#ffffff"
+      # sidebar
+      narrative-background-color-sidebar: "#f8f9fa"
+      narrative-sidebar-width: 0.65fr
+      # overlay
+      narrative-background-color-overlay: "#f8f9fa"
+      narrative-text-color-overlay: "#0a3d62"
+    embed-resources: true
+    smooth-scroll: true
+    linkcolor: "#0a3d62"
+theme: 
+  light: sandstone
+---
+
+```{r setup}
+# load functions
+here::here("R", "index_analysis_functions.R") |> source()
+path_base <- here::here(
+    ".secret",
+    "data",
+    "index",
+    "analysis_resources"
+  )
+```
+
+
+:::{.cr-section layout="overlay-center"}
+:::{#cr-banner}
+```{r}
+#| label: nnhip_banner
+knitr::include_graphics(file.path(path_base, "banner.svg"))
+```
+:::
+:::{focus-on="cr-banner" scale-by="1.8"}
+This report explores how respondents feel about managing their health, accessing support and participating in decisions about their care, alongside their satisfaction with life.  
+
+# ↓ Scroll to explore
+:::
+:::
+<!-- End section -->
+
+<!-- # Understanding the survey -->
+
+:::{.cr-section layout="overlay-center"}
+
+:::{focus-on="cr-blue-dropshadow" scale-by="1.8"}
+# Understanding the survey  
+## A survey of people with complex health and care needs  
+
+This report analyses responses from NHS England's **Neighbourhood Health Survey**.  
+
+The survey was designed to understand both experiences of care and health-related quality of life among people with more complex health and care needs.  
+
+It includes questions on:  
+- EQ-5D  
+- EQ-VAS  
+- wellbeing  
+- health confidence  
+- care coordination  
+- long-term conditions  
+
+The survey questionnaire includes derived measures such as:  
+- frailty category  
+- age group  
+- deprivation  
+- survey weight  
+
+:::
+:::{#cr-blue-dropshadow}
+```{r}
+#| label: nnhip_blue_bg
+knitr::include_graphics(file.path(path_base, "blue_bg_dropshadow.svg"))
+```
+:::
+
+:::{focus-on="cr-blue-dropshadow" scale-by="1.8"}
+# Who was invited?  
+## People living with frailty  
+
+Participants were identified using the **Hospital Frailty Risk Score (HFRS)**, a tool that uses hospital diagnostic information to identify people at increased risk of frailty and adverse outcomes.  
+
+The survey focused on people with *intermediate* and *high* frailty risk rather than the general population.
+:::
+
+:::{focus-on="cr-blue-dropshadow" scale-by="1.8"}
+# A national survey  
+## Reaching people across England  
+
+Approximately **1.9 million people** identified as having intermediate or high frailty risk were invited to participate in the survey.  
+
+This report is based on around **300,000 completed patient questionnaires** returned through online and paper survey routes.  
+:::
+
+:::{focus-on="cr-blue-dropshadow" scale-by="1.8"}
+# Why use weighted responses?  
+## Adjusting for who responded  
+
+Not everybody who receives a survey chooses to respond.  
+
+The analyses within this report use survey weights supplied alongside the survey data to help ensure that the responding sample better reflects the underlying population invited to participate.  
+
+Weighting variables within the survey dataset included:  
+
+- age  
+- sex  
+- postcode  
+- ethnic group  
+- ICB of the person's home address  
+- level of frailty    
+
+:::
+
+:::{focus-on="cr-blue-dropshadow" scale-by="1.8"}
+# Important context  
+## These findings do not represent the general population  
+
+Because the survey specifically targetted people with intermediate and high frailty risk, the results should not be interpreted as describing the health of the wider population.  
+
+Instead, they provide insight into the experiences and quality of life of a population that is more likely to:  
+
+- live with long-term conditions  
+- require support from multiple sources  
+- experience frailty   
+- rely on informal care and social support  
+
+:::
+:::
+<!-- End section -->
+
+
+# Key findings
+
+:::{.cr-section layout="overlay-center"}
+:::
+<!-- End section -->
+
+
+:::{.cr-section}
+
+:::{#cr-healthconfidence-splash}
+```{r}
+#| label: nnhip_healthconfidence_splash
+knitr::include_graphics(file.path(path_base, "health_confidence_splash.svg"))
+```
+:::
+:::{focus-on="cr-healthconfidence-splash" scale-by="3"}
+# Health confidence
+:::
+
+:::{#cr-survey-p2 .scale-to-fill}
+```{r}
+#| label: nnhip_survey_p2
+knitr::include_graphics(file.path(path_base, "nnhip_survey_p2.svg"))
+```
+:::
+:::{focus-on="cr-survey-p2"}
+#  
+###  
+
+**Health confidence** describes how well-informed and capable people feel about managing their health, accessing support and participating in decisions about their care.  
+
+:::
+:::{focus-on="cr-survey-p2" pan-to="-70%,90%" scale-by="3"}
+#  
+## Respondents were asked about:   
+
+- **Understanding**: knowing enough about their health and treatment  
+- **Self-management**: feeling able to look after their health  
+- **Getting help**: believing they can find the right care or support when needed  
+- **Shared decisions**: feeling able to take part in choices about care
+
+:::
+:::{focus-on="cr-survey-p2" pan-to="-70%,15%" scale-by="3"}
+##  
+### Health confidence is related to ideas such as:  
+
+- health literacy   
+- self-efficacy   
+- patient engagement  
+
+... but focuses on a person's **own perception**.   
+
+A person's confidence may be influenced by their health, the support available to them and how clear and useful they find information from health professionals.  
+:::
+
+:::
+<!-- End section -->
+
+:::{.cr-section}
+
+:::{#cr-survey-q4-waffle}
+```{r}
+#| label: nnhip_survey_q4_waffle
+knitr::include_graphics(file.path(path_base, "q04_hc_waffle_agree.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-waffle"}
+#  
+### Most respondents expressed confidence across all four dimensions  
+
+Although confidence varied considerably depending on the aspect considered.  
+
+:::
+
+:::{#cr-survey-q4-waffle-decision}
+```{r}
+#| label: nnhip_survey_q4_waffle_decision
+knitr::include_graphics(file.path(path_base, "q04_hc_waffle_decisionmaking.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-waffle-decision"}
+#  
+### The strongest result relates to inolvement in decisions about care  
+
+Nearly three-quarters of respondents agreed that they are involved in decisions about them, while fewer than one in ten disagreed.  
+
+This was the most positively rated of the four aspects of health confidence.  
+:::
+
+:::{#cr-survey-q4-waffle-management}
+```{r}
+#| label: nnhip_survey_q4_waffle_management
+knitr::include_graphics(file.path(path_base, "q04_hc_waffle_selfmanagement.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-waffle-management"}
+#  
+### Fewer than half of respondents felt confident that they could look after their own health  
+
+While knowledge and involvement were generally high, confidence in managing health was lower.  
+
+Just under half of respondents agreed they could look after their health, while almost one quarter disagreed.  
+
+This contrast highlights that feeling informed or involved is not necessarily the same as feeling able to manage one's health.  
+
+We've seen how many people agreed. But what about those who didn't?  
+ 
+:::
+
+:::{#cr-survey-q4-sbc-overall}
+```{r}
+#| label: nnhip_survey_q4_sbc_overall
+knitr::include_graphics(file.path(path_base, "q04_healthconf_sbc_national.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-sbc-overall"}
+#  
+### Beyond agreement   
+
+So far, we've focused on respondents who agreed with each statement.  
+
+But not everyone who didn't agree expressed disagreement.  
+
+Some respondents selected a neutral response, neither agreeing nor disagreeing.  
+
+Looking at the full range of responses reveals a more nuanced picture of health confidence.  
+
+:::
+
+:::{#cr-survey-q4-sbc-overall-focus-lookafter}
+```{r}
+#| label: nnhip_survey_q4_sbc_overall_focus_lookafter
+knitr::include_graphics(file.path(path_base, "q04_healthconf_sbc_national_focus_lookafter.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-sbc-overall-focus-lookafter"}
+#  
+### Around one in four respondents were neutral about their ability to look after their health   
+
+Self-management attracted the lowest level of agreement across the four questions.  
+
+Almost a quarter of respondents disagreed that they could look after their health, while a further quarter selected a neutral response.  
+
+Together, these findings suggest that confidence in self-management may be an important area for further exploration.
+
+:::
+:::{focus-on="cr-survey-q4-sbc-overall"}
+#  
+### Do all respondents experience health confidence in the same way?   
+
+These overall results bring together responses from people with different backgrounds, health conditions and support needs.  
+
+But health confidence may not be experienced equally across the population.  
+
+We next explore how responses vary by age, frailty, deprivation and other characteristics, using the same charts to compare the balance of agreement, neutrality and disagreement between groups.  
+
+:::
+:::
+<!-- End section -->
+
+:::{.cr-section}
+
+:::{#cr-survey-q4-sbc-age}
+```{r}
+#| label: nnhip_survey_q4_sbc_age
+knitr::include_graphics(file.path(path_base, "q04_healthconf_sbc_age.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-sbc-age"}
+# Age  
+### Older respondents were more confident about getting the help they need  
+
+Confidence in accessing appropriate help increased with age.  
+
+Among respondents aged 18-34, 42% agreed they could **get the right help** when needed, compared with 60% of those aged 75 and over.  
+
+Confidence in **self-management** followed a different pattern. It was highest among respondents aged 55-74, while those aged 75 and over reported slightly lower confidence.  
+
+*12 responses with missing age details were removed from this analysis.*
+:::
+
+:::{#cr-survey-q4-sbc-sex}
+```{r}
+#| label: nnhip_survey_q4_sbc_sex
+knitr::include_graphics(file.path(path_base, "q04_healthconf_sbc_sex.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-sbc-sex"}
+# Sex  
+### Health confidence differed relatively little between women and men  
+
+Responses were broadly similar between female and male respondents, particularly for **self-management** and **involvement in decisions**.  
+
+The clearest different concerned **accessing appropriate help**, where 58% of male respondents agreed they could get the help they needed, compared with 53% of female respondents.  
+
+Although respondents who preferred not to disclose their sex appeared to report poorer outcomes, this group was small (n=18).  
+
+*5 responses with missing sex details were removed from this analysis.*
+:::
+
+:::{#cr-survey-q4-sbc-ethnicity}
+```{r}
+#| label: nnhip_survey_q4_sbc_ethnicity
+knitr::include_graphics(file.path(path_base, "q04_healthconf_sbc_ethnicity.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-sbc-ethnicity"}
+# Broad ethnic group  
+### Confidence in self-management varied across ethnic groups  
+
+Health confidence varied across ethnic groups, although the differences were not uniform across the four dimensions.  
+
+Agreement with the statement that respondents could **look after their health** ranged from approximately 40% among those in the 'Other' ethnic group to 50% among 'White' respondents.   
+
+Differences were also apparent in confidence about **obtaining appropriate help** and **involvement in decisions**.  
+
+*231 responses with missing ethnicity details were removed from this analysis.*
+:::
+
+:::{#cr-survey-q4-sbc-imd}
+```{r}
+#| label: nnhip_survey_q4_sbc_imd
+knitr::include_graphics(file.path(path_base, "q04_healthconf_sbc_imd.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-sbc-imd"}
+# Deprivation  
+### Health confidence increased consistently with lower deprivation  
+
+Across all four dimensions, respondents living in less deprived neighbourhoods (quintiles 4 and 5) reported greater health confidence.  
+
+The difference was particularly pronounced for self-management.  
+
+In the most deprived fifth of neighbourhoods, 41% agreed they could **look after their health**, compared with 55% in the least deprived fifth.  
+
+Similar gradients were apparent in confidence about **obtaining help**, **understanding health** and **participating in decisions**.  
+
+*40 responses with missing deprivation details were removed from this analysis.*
+:::
+
+:::{#cr-survey-q4-sbc-ltc}
+```{r}
+#| label: nnhip_survey_q4_sbc_ltc
+knitr::include_graphics(file.path(path_base, "q04_healthconf_sbc_ltc.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-sbc-ltc"}
+# Long-term conditions 
+### Confidence in self-management was substantially lower among respondents with long-term conditions  
+
+Respondents reporting a long-term condition expressed considerably lower health confidence across all four dimensions.  
+
+The largest difference concerned **self-management**.  
+
+Only 43% of respondents with a long-term condition agreed they could look after their health, compared with 81% of those without one.  
+
+This difference of approximately 38 percentage points was considerably larger than differences observed across age groups or deprivation quintiles.  
+
+*326 responses with missing long-term condition status were removed from this analysis.*
+:::
+
+:::{#cr-survey-q4-sbc-frailty}
+```{r}
+#| label: nnhip_survey_q4_sbc_frailty
+knitr::include_graphics(file.path(path_base, "q04_healthconf_sbc_frailty.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-sbc-frailty"}
+# Frailty 
+### Greater frailty risk was associated with lower confidence in self-management  
+
+Respondents classified as having *high* frailty risk reported lower confidence in looking after their health than those with *intermediate* frailty risk.  
+
+Just 37% of respondents in the high-risk group agreed they could look after their health, compared with 53% in the intermediate-risk group.   
+
+However, confidence in obtaining appropriate help was similar between the two groups.  
+
+*No records were removed from this analysis as all respondents had a frailty category.*
+:::
+
+:::{#cr-survey-q4-sbc-carer}
+```{r}
+#| label: nnhip_survey_q4_sbc_carer
+knitr::include_graphics(file.path(path_base, "q04_healthconf_sbc_carer.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-sbc-carer"}
+# Unpaid carer  
+### Fewer than three in ten respondents with an unpaid carer felt able to look after their health  
+
+Respondents who reported having an unpaid carer expressed considerably lower confidence in managing their own health.  
+
+Just 27% agreed they could **look after their health**, compared with 59% of respondents without an unpaid carer.  
+
+Among those with an unpaid carer, disagreement was more common than agreement.  
+
+*2,205 responses with missing unpaid carer status were removed from this analysis.*
+:::
+
+:::{#cr-survey-q4-sbc-coordinator}
+```{r}
+#| label: nnhip_survey_q4_sbc_coordinator
+knitr::include_graphics(file.path(path_base, "q04_healthconf_sbc_coordinator.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-sbc-coordinator"}
+# Named care co-ordinator  
+### Respondents with a named care co-ordinator were more confident about obtaining help  
+
+Respondents who reported having a named care co-ordinator expressed substantially greater confidence in obtaining appropriate help.  
+
+Around 70% agreed they could get the **right help when needed**, compared with 52% of those who reported not having a named care co-ordinator.  
+
+However, confidence in self-management was slightly lower among those reporting a co-ordinator.  
+
+*2,801 responses with missing care co-ordinator status were removed from this analysis.*
+:::
+
+:::{#cr-survey-q4-model-explain-intro}
+```{r}
+#| label: nnhip_survey_q4_model_explain_intro
+knitr::include_graphics(file.path(path_base, "health_confidence_knowledge.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-explain-intro" scale-by="3"}
+# Understanding differences in health confidence    
+### Do the differences remain after accounting for other characteristics?  
+
+The preceding charts showed how health confidence varied between population groups.  
+
+However, respondents' characteristics often overlap. For example, people with unpaid carers may also have greater frailty or more complex health needs.  
+
+We therefore explored whether the differences remained after accounting for other measured characteristics.  
+:::
+
+:::{#cr-survey-q4-model-explain-1}
+```{r}
+#| label: nnhip_survey_q4_model_explain_1
+knitr::include_graphics(file.path(path_base, "q04_model_explain_1.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-explain-1"}
+# Let's start with a familiar comparison   
+### Does having an unpaid carer relate to perceived health knowledge?  
+
+Earlier, we saw that respondents with an unpaid carer were less likely to agree that they knew enough about their health.  
+
+Around **57%** of respondents with an unpaid carer agreed or strongly agreed, compared with **69%** of those without one.  
+
+We can use these percentages to quantify the difference between the groups.  
+:::
+
+:::{#cr-survey-q4-model-explain-2}
+```{r}
+#| label: nnhip_survey_q4_model_explain_2
+knitr::include_graphics(file.path(path_base, "q04_model_explain_2.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-explain-2"}
+# How large is the difference?   
+### Comparing agreement with a reference group  
+
+We can express the difference between groups in percentage points.  
+
+Using respondents without an unpaid carer as our reference group, we subtract their percentage agreeing from the percentage among those with an unpaid carer.  
+
+The result is approximately **12 percentage points lower** among respondents with an unpaid carer.  
+
+$$
+56.8\%-69.1\%=-12.3\text{ percentage points}
+$$
+
+**Negative differences indicate lower agreement than the reference group. Positive differences indicate higher agreement.**
+:::
+
+:::{#cr-survey-q4-model-explain-3}
+```{r}
+#| label: nnhip_survey_q4_model_explain_3
+knitr::include_graphics(file.path(path_base, "q04_model_explain_3.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-explain-3"}
+# We can compare other groups in the same way  
+### Each comparison uses the same reference group  
+
+The survey also allowed respondents to say they didn't know whether they had an unpaid carer.  
+
+We can compare this group with respondents reporting no unpaid carer, using the same approach.  
+
+Around **52%** of respondents who didn't know whether they had an unpaid carer agreed they knew enough about their health, compared with **69%** of those reporting no unpaid carer.  
+
+This represents a difference of approximately **17 percentage points**.
+:::
+
+:::{#cr-survey-q4-model-explain-4}
+```{r}
+#| label: nnhip_survey_q4_model_explain_4
+knitr::include_graphics(file.path(path_base, "q04_model_explain_4.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-explain-4"}
+# Comparing differences across groups 
+### Each point represents a percentage-point difference  
+
+We can display these comparisons more simply using points on a common scale.  
+
+Each point shows the difference in agreement between a group and its reference category.  
+
+Values to the left of zero indicate lower agreement, while values to the right indicate higher agreement.  
+
+The further a point is from zero, the larger the estimated difference.  
+:::
+
+:::{#cr-survey-q4-model-explain-5}
+```{r}
+#| label: nnhip_survey_q4_model_explain_5
+knitr::include_graphics(file.path(path_base, "q04_model_explain_5.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-explain-5"}
+# How precise are these estimates? 
+### Confidence intervals show statistical uncertainty  
+
+Each point is an estimate, not an exact value.  
+
+The horizontal lines show **95% confidence intervals**. Narrower intervals indicate greater precisions, while intervals crossing zero indicate that no difference remains plausible.  
+:::
+
+:::{#cr-survey-q4-model-explain-6}
+```{r}
+#| label: nnhip_survey_q4_model_explain_6
+knitr::include_graphics(file.path(path_base, "q04_model_explain_6.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-explain-6"}
+# What changes after accounting for other characteristics? 
+### Comparing unadjusted and adjusted differences  
+
+Respondents with unpaid carers may differ from those without them in age, frailty, long-term conditions and other characteristics.  
+
+We used survey-weighted regression models to account for these measured differences.  
+
+The **unadjusted estimate** describes the difference between the groups before accounting for other characteristics.  
+
+The **adjusted estimate** describes the difference in predicted agreement after accounting for the other characteristics included in the model.  
+
+For perceived health knowledge, the estimated difference associated with having an unpaid carer reduced from approximately **12.6 percentage points lower** before adjustment to **9.2 percentage points lower** afterwards.  
+
+**Adjustment reduced the estimated difference, but a substantial association remained.**
+:::
+
+:::{#cr-survey-q4-model-outcome1-1}
+```{r}
+#| label: nnhip_survey_q4_model_outcome1
+knitr::include_graphics(file.path(path_base, "q04_model_outcome1.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-outcome1-1"}
+# Which differences remain after adjustment?  
+### Perceived health knowledge across population groups  
+
+We applied the same approach to age, sex, ethnicity, deprivation, long-term conditions, frailty and care arrangements.  
+
+Each comparison uses a reference category, indicated on the chart.  
+
+The results show that several differences became smaller after adjustment, although substantial associations remained.  
+
+Some associations also became larger after accounting for other measured characteristics.  
+:::
+
+:::{focus-on="cr-survey-q4-model-outcome1-1" pan-to="15%,20%" scale-by="1.3"}
+# Long-term conditions  
+### The largest difference remained substantial after adjustment    
+
+Respondents reporting a long-term condition were **15.4 percentage points** less likely to agree that they knew enough about their health than those without one, after adjustment.  
+
+This was smaller than the unadjusted difference of 18.2 percentage points, but remained substantial.   
+:::
+:::{focus-on="cr-survey-q4-model-outcome1-1" pan-to="15%,-30%" scale-by="1.3"}
+# Deprivation  
+### A consistent gradient remained after adjustment    
+
+Respondents living in the most deprived neighbrouhoods were **6.2 percentage points less likely** to agree that they knew enough about their health than those in the least deprived neighbourhoods, after adjustment.  
+
+The differences followed a consistent gradient across deprivation quintiles.  
+:::
+:::{focus-on="cr-survey-q4-model-outcome1-1" pan-to="15%,20%" scale-by="1.3"}
+# Unpaid carers   
+### Lower agreement was not fully accounted for by other characteristics    
+
+The difference between respondents with and without unpaid carers reduced from **12.6 to 9.2 percentage points** after adjustment.   
+
+This indicates that other measured characteristics are associated with part of the observed difference, although a substantial association remains.  
+:::
+:::{focus-on="cr-survey-q4-model-outcome1-1"}
+# Named care co-ordinators   
+### The positive association became stronger after adjustment      
+
+Respondents reporting a named care co-ordinator were **6.3 percentage points more likely** to agree that they knew enough about their health after adjustment.  
+
+This was larger than the unadjusted difference of 4.3 percentage points.  
+
+The result describes an association and does not establish that having a co-ordinator improves health knowledge.  
+:::
+
+:::{#cr-survey-q4-model-outcome2-1}
+```{r}
+#| label: nnhip_survey_q4_model_outcome2-1
+knitr::include_graphics(file.path(path_base, "health_confidence_selfcare.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-outcome2-1" scale-by="3"}
+# Self care    
+### "I can look after my health"  
+:::
+
+:::{#cr-survey-q4-model-outcome2-2}
+```{r}
+#| label: nnhip_survey_q4_model_outcome2-2
+knitr::include_graphics(file.path(path_base, "q04_model_outcome2.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-outcome2-2"}
+# Differences in confidence to look after one's health    
+### Unadjusted and adjusted percentage-point differences in agreement  
+
+Differences are relative to the reference category for each characteristic.  
+
+Points show estimated differences in agreement with the statement "I can look after my health". Horizontal lines indicate 95% confidence intervals.  
+
+Adjusted estimates account for age, sex, ethnicity, deprivation, long-term conditions, frailty, unpaid carer status and named care co-ordinator status.  
+:::
+:::{focus-on="cr-survey-q4-model-outcome2-2" pan-to="15%,20%" scale-by="1.3"}
+# Long-term conditions    
+### A substantial difference in self-management confidence remained after adjustment  
+
+Respondents reporting a long-term condition were considerably less likely to agree that they could look after their health.  
+
+Before the adjustment, the difference was approimately **39 percentage points** compared with respondents without a long-term condition.  
+
+After accounting for other measured characteristics, the difference reduced to **31 percentage points**.  
+
+This remained the largest adjusted difference among the main subgroup comparisons.  
+:::
+:::{focus-on="cr-survey-q4-model-outcome2-2" pan-to="15%,20%" scale-by="1.3"}
+# Unpaid carers    
+### Respondents with unpaid carers reported substantially lower self-management confidence  
+
+Respondents reporting an unpaid carer were approximately **32 percentage points less likely** to agree that they could look after their health before adjustment.  
+
+After accounting for demographic characteristics, health needs and care arrangements, the difference reduced to **25 percentage points**.  
+
+Although smaller, this remained one of the largest associations in the analysis. 
+
+This should not be interpreted as an effect of unpaid care itself. Respondents receiving unpaid care may have greater health or functional needs that are not fully captured by the variables included in the model.  
+:::
+:::{focus-on="cr-survey-q4-model-outcome2-2" pan-to="15%,20%" scale-by="1.3"}
+# Frailty    
+### Greater frailty remained associated with lower confidence in managing health  
+
+Respondents classified as having high frailty risk were less likely to agree that they could look after their health than those with intermediate frailty risk.  
+
+The unadjusted difference was approximately **16.5 percentage points**.  
+
+After adjustment, the difference reduced to **10.6 percentage points**.  
+
+This suggests that differences in other measured characteristics account statistically for part of the observed association, although a substantial difference remains.  
+:::
+:::{focus-on="cr-survey-q4-model-outcome2-2" pan-to="15%,20%" scale-by="1.3"}
+# Deprivation    
+### A clear socioeconomic gradient remained after adjustment  
+
+Confidence in looking after one's health was consistently lower among respondents living in more deprived neighbourhoods.  
+
+Compared with the least deprived quintile, respondents in the most deprived quintile were **14.3 percentage points less likely** to agree before adjustment.  
+
+After accounting for other measured characteristics, the difference reduced to **9.7 percentage points**.  
+
+A consistent gradient remained across all five deprivation quintiles.  
+
+|Deprivation quintile|Adjusted differences vs quintile 5|
+|---|---|
+|1. Most deprived|-9.7pp|
+|2|-5.9pp|
+|3|-3.2pp|
+|4|-1.3pp|
+|5. Least deprived|Reference|
+:::
+:::{focus-on="cr-survey-q4-model-outcome2-2" pan-to="15%,-20%" scale-by="1.3"}
+# Named care co-ordinators    
+### The difference in self-management confidence became much smaller after adjustment  
+
+Respondents reporting a named care-cordinator were initially **4.8 percentage points less likely** to agree that they could look after their health than those without one.  
+
+After accounting for other measured characteristics, the difference reduced to just **0.7 percentage points**.  
+
+This suggests that much of the original difference overlaps statistically with differences in respondents' demographic characteristics, health needs and other support arrangements.  
+:::
+
+:::{#cr-survey-q4-model-outcome3-1}
+```{r}
+#| label: nnhip_survey_q4_model_outcome3-1
+knitr::include_graphics(file.path(path_base, "health_confidence_help.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-outcome3-1" scale-by="3"}
+# Accessing help    
+### "I can get the right help if I need it"  
+:::
+
+:::{#cr-survey-q4-model-outcome3-2}
+```{r}
+#| label: nnhip_survey_q4_model_outcome3-2
+knitr::include_graphics(file.path(path_base, "q04_model_outcome3.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-outcome3-2"}
+# Access to help is not experienced equally      
+### Confidence in getting the right help varies considerably between groups     
+
+Feeling confident in getting help when it is needed is an important aspect of people's experience of health and care.  
+
+The analysis identifies substantial differences associated with age, long-term conditions, deprivation and care co-ordination.  
+
+These differences remain after adjusting for the other characteristics included in the model.  
+:::
+
+:::{#cr-survey-q4-model-outcome3-3}
+```{r}
+#| label: nnhip_survey_q4_model_outcome3-3
+knitr::include_graphics(file.path(path_base, "q04_model_outcome3_highlight_carecoord.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-outcome3-3"}
+# Care co-ordination stands out      
+### Having a named care co-ordinator is strongly associated with confidence in accessing help  
+
+Respondents who reported having a named professional co-ordinating their health and social care substantially more likely to feel confident that they could get the right help when needed.  
+
+The association remained strong after accounting for demographic characteristics, deprivation, long-term conditions, frailty and unpaid care.  
+
+Although this does not establish that care co-ordination causes greater confidence, it highlights a potentially important relationship between continuity of support and perceived access to care.  
+
+|Care Co-ordinator|Unadjusted difference|Adjusted difference|
+|-|--|--|
+|Yes|+18.9pp|+20.5pp|
+|I don't know|+3.5pp|+5.9pp|
+:::
+:::{#cr-survey-q4-model-outcome3-4}
+```{r}
+#| label: nnhip_survey_q4_model_outcome3-4
+knitr::include_graphics(file.path(path_base, "q04_model_outcome3_highlight_age.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-outcome3-4"}
+# Confidence increases markedly with age      
+### Older respondents are more confident about getting help when they need it  
+
+A strong age gradient is evident.   
+
+Compared with respondents aged 18 to 34, those aged 75 and over were substantially more likely to report confidence in accessing help.  
+
+The association increased progressively across the older age groups.  
+
+|Age group|Adjusted difference|
+|---|---|
+|18 to 34|Reference|
+|35 to 54|+2.5pp|
+|55 to 74|+11.0pp|
+|75+|+17.8pp|
+
+:::
+:::{focus-on="cr-survey-q4-model-outcome3-2" pan-to="15%,20%" scale-by="1.3"}
+# Long-term conditions remain an important dividing line        
+### People living with long-term conditions report substantially lower confidence in accessing help  
+
+Respondents reporting a long-term condition were considerably less likely to agree that they could get the right help when needed.  
+
+The adjusted difference was 21.3 percentage points compared with respondents without a long-term condition.  
+
+This was one of the largest negative associations identified in the analysis.  
+
+Although adjustment reduced the difference, a substantial association remained.  
+:::
+:::{focus-on="cr-survey-q4-model-outcome3-2" pan-to="15%,-40%" scale-by="1.3"}
+# Socioeconomic inequalities persist        
+### Deprivation remains associated with lower confidence in accessing help  
+
+Respondents living in more deprived areas were less likely to report confidence in accessing help.  
+
+A clear socioeconomic gradient remained after adjustment, although the differences were smaller than in the unadjusted analysis.  
+
+|Deprivation quintile|Adjusted difference|
+|---|---|
+|Quintile 1<br>(most deprived)|-4.2pp|
+|Quintile 2|-3.6pp|
+|Quintile 3|-2.4pp|
+|Quintile 4|-0.8pp|
+|Quintile 5<br>(least deprived)|Reference|
+:::
+
+
+:::{#cr-survey-q4-model-outcome4-1}
+```{r}
+#| label: nnhip_survey_q4_model_outcome4-1
+knitr::include_graphics(file.path(path_base, "health_confidence_involved.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-outcome4-1" scale-by="3"}
+# Involved in decisions   
+### "I am involved in decisions about me"  
+:::
+:::{#cr-survey-q4-model-outcome4-2}
+```{r}
+#| label: nnhip_survey_q4_model_outcome4-2
+knitr::include_graphics(file.path(path_base, "q04_model_outcome4.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-outcome4-2"}
+# Being involved in decisions matters     
+### Not everyone feels equally involved in decisions about their care     
+
+Being involved in decisions is an important aspect of person-centred care.  
+
+The analysis identifies diffrences in reported involvement associated with age, long-term conditions, deprivation, frailty and care co-ordination.  
+
+Many of these differences remain after adjusting for other respondent characteristics.  
+:::
+:::{focus-on="cr-survey-q4-model-outcome4-2"}
+# Long-term conditions and involvement     
+### People living with long-term conditions report lower involvement in decisions       
+
+Respondents reporting a long-term condition were substantially less likely to agree that they were involved in decisions about themselves.  
+
+The difference remained after accounting for demographic characteristics, deprivation, frailty, unpaid care and care co-ordination.  
+
+This highlights a potential inequality in reported involvement among people who may have more complex or ongoing care requirements.  
+  
+:::
+:::{#cr-survey-q4-model-outcome4-3}
+```{r}
+#| label: nnhip_survey_q4_model_outcome4-3
+knitr::include_graphics(file.path(path_base, "q04_model_outcome4_highlight_age.svg"))
+```
+:::
+:::{focus-on="cr-survey-q4-model-outcome4-3"}
+# Age and involvement in decisions     
+### Older respondents report greater involvement in decisions       
+
+A clear age gradient is evident.  
+
+Compared with respondents aged 18 to 34, older respondents were more likely to agree that they were involved in decisions.  
+
+The association increased across successive age groups and remained after adjustment.  
+
+|Age group|Adjusted difference|
+|---|---|
+|18 to 34|Reference|
+|35 to 54|+2.8pp|
+|55 to 74|+8.4pp|
+|75+|+10.2pp|
+  
+:::
+:::{focus-on="cr-survey-q4-model-outcome4-2" pan-to="15%,-40%" scale-by="1.3"}
+# Socioeconomic inequalities in involvement     
+### People in more deprived areas report lower involvement in decisions       
+
+Reported involvement in decisions also varies aby deprivation.  
+
+Respondents living in more deprived areas were less likely to agree that they were involved in decisions, even after adjusting for other characteristics.  
+
+A clear socioeconomic gradient remains.  
+
+|Deprivation quintile|Adjusted difference|
+|--|--|
+|Quintile 1<br>(most deprived)|-6.5pp|
+|Quintile 2|-3.9pp|
+|Quintile 3|-2.3pp|
+|Quintile 4|-0.8pp|
+|Quintile 5<br>(least deprived)|Reference|
+  
+:::
+:::{focus-on="cr-survey-q4-model-outcome4-2" pan-to="15%,0%" scale-by="1.3"}
+# Ethnic inequalities in involvement in decisions     
+### Reported involvement in decisions across ethnic groups       
+
+Respondents from several broad ethnic groups were less likely than 'White' respondents to agree that they were involved in decisions about themselves.  
+
+These differences remained after adjusting for age, sex, deprivation, long-term conditions, frailty, unpaid care and care co-ordination.  
+
+The largest adjusted difference was among respondents in the broad **Other** ethnic group category, followed by **Asian or Asian British** respondents.  
+
+|Broad ethnic group|Adjusted difference (95% CI)|
+|---|----|
+|White|Reference|
+|Other ethnic group|-9.9pp (-11.4, -8.4)|
+|Asian or Asian British|-4.8pp (-6.1, -3.5)|
+|Mixed or Multiple ethnic groups|-3.8pp (-5.5, -2.1)|
+|Black, Black British, Caribbean or African|-0.8pp (-2.3, 0.7)|   
+:::
+
+:::
+<!-- End section -->
+
+
+:::{.cr-section layout="overlay-center"}
+
+:::{#cr-healthconfidence-conclude}
+```{r}
+#| label: nnhip_healthconfidence_splash_conclude
+knitr::include_graphics(file.path(path_base, "blob-scene-haikei.svg"))
+```
+:::
+:::{focus-on="cr-healthconfidence-conclude" scale-by="1.4"}
+# Health confidence is not experienced equally  
+##  Health confidence varied considerably across the population surveyed  
+
+Across all four measures, respondents with **long-term conditions**, **greater support needs** and those living in **more deprived** areas generally reported lower health confidence.   
+
+These differences persisted after adjustment, with particularly strong associations between long-term conditions and confidence in looking after one's health.  
+
+**Older respondents** generally reported greater confidence, particularly in accessing help and being involved in decisions.  
+
+Differences between **ethnic groups** were also evident, especially in reported involvement in decisions.  
+:::
+:::{focus-on="cr-healthconfidence-conclude" scale-by="1.4"}
+# Care co-ordination is associated with different aspects of confidence    
+## Care co-ordination is most strongly associated with confidence in accessing help     
+
+Having a named care co-ordinator was strongly associated with confidence in **accessing help** and positively associated with **health knowledge** and **involvement in decisions**.  
+
+However, there was little adjusted association with confidence in **looking after one's health**.  
+
+This suggests that care co-ordination may be more closely related to navigating care services and accessing support than to people's perceived ability to manage their own health.  
+:::
+:::{focus-on="cr-healthconfidence-conclude" scale-by="1.4"}
+# Different dimensions, different challenges    
+## Improving health confidence requires more than one approach     
+
+Taken together, the findings suggest that knowing about health, feeling able to manage it, accessing appropriate support and participating in decisions are distinct but related experiences.   
+
+For neighbourhood health approaches, this highlights the importance of addressing inequalities in health and support needs alongside improving access, care co-ordination and meaningful involvement in decisions.   
+:::
+
+:::
+<!-- End section -->
+
+
+:::{.cr-section layout="overlay-center"}
+:::{focus-on="cr-footer" scale-by="1.8"}
+# The Strategy Unit
+
+`r bsicons::bs_icon("link")` [https://www.strategyunitwm.nhs.uk/](https://www.strategyunitwm.nhs.uk/)   
+`r bsicons::bs_icon("linkedin")` [the-strategy-unit](https://uk.linkedin.com/company/the-strategy-unit)   
+`r bsicons::bs_icon("envelope")` [strategy.unit@nhs.net](mailto:strategy.unit@nhs.net)  
+:::
+:::{#cr-footer}
+```{r}
+#| label: footer
+knitr::include_graphics(load_plot(filename = "su_slide_export", type = "svg"))
+```
+:::
+
+
+
+:::
+<!-- End section -->
