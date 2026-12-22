@@ -8,22 +8,22 @@ ss <- read_survey_spec()
 
 # Question 2: EQ-5D -----------------------------------------------------------
 
-# facetted bar plot ----
+## facetted bar plot ----
 # get a tibble and plot of eq-5d responses
 resp <- q02_eq5d_plot(df = df, ss = ss, remove_nas = TRUE)
 resp$df
 resp$plot
 save_plot(p = resp$plot, filename = "q02_eq5d_categories")
 
-# extreme health states ----
+## extreme health states ----
 # respondents reporting perfect health and those with worst health
 resp <- q02_eq5d_extremes(df = df)
 resp$df
 resp$plot
 save_plot(p = resp$plot, filename = "q02_eq5d_extremes")
 
-# density plot of health utility ----------------------------------------------
-## calculate eq5d values and plot as density ----
+## density plot of health utility ----------------------------------------------
+### calculate eq5d values and plot as density ----
 resp <- q02_eq5d_distribution_plot(
   df = df,
   group_var = NULL,
@@ -194,7 +194,7 @@ resp <- q02_eq5d_distribution_plot(
 )
 resp$df
 resp$plot
-save_plot(p = resp$plot, filename = "q02_eq5d_dist_ltc", height = 30)
+save_plot(p = resp$plot, filename = "q02_eq5d_dist_nhsr", height = 30)
 df |> dplyr::filter(is.na(aboutyou_ltc) & !is.na(eq5d_value)) |> dplyr::count()
 # too busy to display
 
@@ -389,3 +389,548 @@ plot
 save_plot(p = plot, filename = "q03_eq5d_eqvas_heatmap3")
 
 # Question 4: Health confidence -----------------------------------------------
+# 4 sub-questions with the same 5-point likert scale (Strongly agree to Strongly disagree)
+# diverging stacked bar charts?
+
+# list out the questions involved in the EQ-5D
+vec_q <- c(
+  "patient_healthconfsc_1",
+  "patient_healthconfsc_2",
+  "patient_healthconfsc_3",
+  "patient_healthconfsc_4"
+)
+
+## national health confidence -------------------------------------------------
+# prepare data (quicker for iterative changes)
+df_summary_overall <- summarise_by_question(
+  df = df,
+  ss = ss,
+  vec_q = vec_q,
+  group_var = NULL
+)
+
+### simple waffle plot - focus on 'agree' -------------------------------------
+resp <- q04_waffle_plot(
+  df_summary = df_summary_overall,
+  focus_question = NULL,
+  focus_response = "Agree",
+  person_size = 20,
+  colour_subtle_ratio = 0.8,
+  str_title = "Overall health confidence is generally positive",
+  str_caption = "Proportions are weighted. Figures in brackets show unweighted respondent counts"
+)
+resp$plot
+resp$df_waffle
+resp$df_labels
+save_plot(
+  p = resp$plot,
+  filename = "q04_hc_waffle_agree",
+  save_rds = FALSE,
+  height = 20
+)
+
+### simple waffle plot - focus on 'involved in decisions' ---------------------
+resp <- q04_waffle_plot(
+  df_summary = df_summary_overall,
+  focus_question = "I am involved in decisions about me",
+  focus_response = NULL,
+  person_size = 20,
+  colour_subtle_ratio = 0.8,
+  str_title = "The strongest result is involvement in decision-making",
+  str_caption = "Proportions are weighted. Figures in brackets show unweighted respondent counts"
+)
+resp$plot
+resp$df_waffle
+resp$df_labels
+resp$df_labels_question
+save_plot(
+  p = resp$plot,
+  filename = "q04_hc_waffle_decisionmaking",
+  save_rds = FALSE,
+  height = 20
+)
+
+### simple waffle plot - focus on 'I can look after my health' ----------------
+resp <- q04_waffle_plot(
+  df_summary = df_summary_overall,
+  focus_question = "I can look after my health",
+  focus_response = NULL,
+  person_size = 20,
+  colour_subtle_ratio = 0.8,
+  str_title = "Confidence in self-management is notably lower",
+  str_caption = "Proportions are weighted. Figures in brackets show unweighted respondent counts"
+)
+resp$plot
+resp$df_waffle
+resp$df_labels
+resp$df_labels_question
+save_plot(
+  p = resp$plot,
+  filename = "q04_hc_waffle_selfmanagement",
+  save_rds = FALSE,
+  height = 20
+)
+
+
+### stacked diverging bar chart -----------------------------------------------
+resp <- q04_healthconf_plot(
+  df = df,
+  ss = ss,
+  df_summary = df_summary_overall,
+  str_title = "Responses to four statements about health confidence, showing the percentage who agreed, disagreed or selected a neutral response",
+  str_caption = "Bars and figures show weighted proportions",
+  nudge_y_labels = 0.7
+)
+resp$df |> dput() |> clipr::write_clip()
+resp$plot
+resp$plot_main
+
+save_plot(
+  p = resp$plot,
+  filename = "q04_healthconf_sbc_national",
+  save_rds = FALSE
+)
+df |> dplyr::filter(is.na())
+
+## summarise by age -----------------------------------------------------------
+# prepare data (quicker for iterative changes)
+df_summary_age <- summarise_by_question(
+  df = df |>
+    # dplyr::filter(!is.na(age)) |>
+    dplyr::mutate(
+      age = forcats::fct_collapse(
+        .f = age,
+        "18 to 34" = c("18 to 24", "25 to 34"),
+        "35 to 54" = c("35 to 44", "45 to 54"),
+        "55 to 74" = c("55 to 64", "65 to 74"),
+        "75+" = c("75 to 84", "85+")
+      )
+    ),
+  ss = ss,
+  vec_q = vec_q,
+  group_var = "age"
+)
+
+resp <- q04_healthconf_plot(
+  df = df,
+  ss = ss,
+  df_summary = df_summary_age,
+  group_var = "age",
+  str_title = "Health confidence by age group",
+  str_caption = "Bars and figures show weighted proportions",
+  nudge_y_labels = 1.5
+)
+resp$plot
+resp$df |> dput() |> clipr::write_clip()
+save_plot(
+  p = resp$plot,
+  filename = "q04_healthconf_sbc_age",
+  save_rds = FALSE,
+  height = 25
+)
+df |> dplyr::count(age)
+
+## summarise by sex -----------------------------------------------------------
+# prepare data (quicker for iterative changes)
+df_summary_sex <- summarise_by_question(
+  # df = df |> dplyr::filter(!is.na(sex)),
+  df = df,
+  ss = ss,
+  vec_q = vec_q,
+  group_var = "sex"
+)
+
+resp <- q04_healthconf_plot(
+  df = df,
+  ss = ss,
+  df_summary = df_summary_sex,
+  group_var = "sex",
+  str_title = "Health confidence by sex",
+  str_caption = "Bars and figures show weighted proportions",
+  nudge_y_labels = 1.3,
+  nudge_x_strongdisagree = 9
+)
+resp$plot
+resp$df |> dput() |> clipr::write_clip()
+save_plot(
+  p = resp$plot,
+  filename = "q04_healthconf_sbc_sex",
+  save_rds = FALSE,
+  height = 22
+)
+df |> dplyr::count(sex)
+
+## summarise by ethnicity -----------------------------------------------------
+# prepare data (quicker for iterative changes)
+df_summary_ethnicity <- summarise_by_question(
+  # df = df |> dplyr::filter(!is.na(aboutyou_ethnicity_cat)),
+  df = df,
+  ss = ss,
+  vec_q = vec_q,
+  group_var = "aboutyou_ethnicity_cat"
+)
+
+resp <- q04_healthconf_plot(
+  df = df,
+  ss = ss,
+  df_summary = df_summary_ethnicity,
+  group_var = "aboutyou_ethnicity_cat",
+  str_title = "Health confidence by ethnic group",
+  str_caption = "Bars and figures show weighted proportions",
+  nudge_y_labels = 1.6
+)
+resp$plot
+resp$df |> dput() |> clipr::write_clip()
+save_plot(
+  p = resp$plot,
+  filename = "q04_healthconf_sbc_ethnicity",
+  save_rds = FALSE,
+  height = 28
+)
+df |> dplyr::count(aboutyou_ethnicity_cat)
+
+## summarise by frailty -------------------------------------------------------
+# prepare data (quicker for iterative changes)
+df_summary_frailty <- summarise_by_question(
+  df = df |>
+    # dplyr::filter(!is.na(frailty)) |>
+    dplyr::mutate(
+      frailty = forcats::fct_relabel(.f = frailty, .fun = \(.x) {
+        glue::glue("HFRS frailty: {.x}")
+      })
+    ),
+  ss = ss,
+  vec_q = vec_q,
+  group_var = "frailty"
+)
+
+resp <- q04_healthconf_plot(
+  df = df,
+  ss = ss,
+  df_summary = df_summary_frailty,
+  group_var = "frailty",
+  str_title = "Health confidence by Hospital Frailty Risk Score",
+  str_caption = "Bars and figures show weighted proportions",
+  nudge_y_labels = 1.2,
+  nudge_x_strongdisagree = 5
+)
+resp$plot
+resp$df |> dput() |> clipr::write_clip()
+save_plot(
+  p = resp$plot,
+  filename = "q04_healthconf_sbc_frailty",
+  save_rds = FALSE
+)
+df |> dplyr::count(frailty)
+
+## summarise by deprivation ---------------------------------------------------
+# prepare data (quicker for iterative changes)
+df_summary_imd <- summarise_by_question(
+  df = df |>
+    # dplyr::filter(!is.na(imd_quintile)) |>
+    dplyr::mutate(
+      imd_quintile = imd_quintile |>
+        as.character() |>
+        forcats::fct(levels = c("1", "2", "3", "4", "5")) |>
+        forcats::fct_relabel(.fun = \(.x) {
+          glue::glue("IMD quintile: {.x}")
+        })
+    ),
+  ss = ss,
+  vec_q = vec_q,
+  group_var = "imd_quintile"
+)
+
+resp <- q04_healthconf_plot(
+  df = df,
+  ss = ss,
+  df_summary = df_summary_imd,
+  group_var = "imd_quintile",
+  str_title = "Health confidence by neighbourhood deprivation",
+  str_caption = "Bars and figures show weighted proportions",
+  nudge_y_labels = 1.8
+)
+resp$plot
+resp$df |> dput() |> clipr::write_clip()
+save_plot(
+  p = resp$plot,
+  filename = "q04_healthconf_sbc_imd",
+  save_rds = FALSE,
+  height = 24
+)
+df |> dplyr::count(imd_quintile)
+
+## summarise by unpaid carer --------------------------------------------------
+# prepare data (quicker for iterative changes)
+df_summary_carer <- summarise_by_question(
+  df = df |>
+    # dplyr::filter(!is.na(patient_unpaidcarer)) |>
+    dplyr::mutate(
+      patient_unpaidcarer = forcats::fct_relabel(
+        .f = patient_unpaidcarer,
+        .fun = \(.x) {
+          glue::glue("Unpaid carer: {.x}")
+        }
+      )
+    ),
+  ss = ss,
+  vec_q = vec_q,
+  group_var = "patient_unpaidcarer"
+)
+
+resp <- q04_healthconf_plot(
+  df = df,
+  ss = ss,
+  df_summary = df_summary_carer,
+  group_var = "patient_unpaidcarer",
+  str_title = "Health confidence by unpaid carer status",
+  str_caption = "Bars and figures show weighted proportions",
+  nudge_y_labels = 1.5
+)
+resp$plot
+resp$df |> dput() |> clipr::write_clip()
+save_plot(
+  p = resp$plot,
+  filename = "q04_healthconf_sbc_carer",
+  save_rds = FALSE
+)
+df |> dplyr::count(patient_unpaidcarer)
+
+
+## summarise by long-term condition -------------------------------------------
+# prepare data (quicker for iterative changes)
+df_summary_ltc <- summarise_by_question(
+  df = df |>
+    # dplyr::filter(!is.na(aboutyou_ltc)) |>
+    dplyr::mutate(
+      aboutyou_ltc = aboutyou_ltc |>
+        forcats::fct_relabel(.fun = \(.x) {
+          glue::glue("Long-term condition: {.x}")
+        })
+    ),
+  ss = ss,
+  vec_q = vec_q,
+  group_var = "aboutyou_ltc"
+)
+
+resp <- q04_healthconf_plot(
+  df = df,
+  ss = ss,
+  df_summary = df_summary_ltc,
+  group_var = "aboutyou_ltc",
+  str_title = "Health confidence by long-term condition status",
+  str_caption = "Bars and figures show weighted proportions",
+  nudge_y_labels = 1.8,
+  nudge_x_strongdisagree = 6
+)
+resp$plot
+resp$df |> dput() |> clipr::write_clip()
+save_plot(
+  p = resp$plot,
+  filename = "q04_healthconf_sbc_ltc",
+  save_rds = FALSE,
+  height = 25
+)
+df |> dplyr::count(aboutyou_ltc)
+
+## summarise by care co-ordinator ---------------------------------------------
+# prepare data (quicker for iterative changes)
+df_summary_coordinator <- summarise_by_question(
+  df = df |>
+    # dplyr::filter(!is.na(patient_coordinator)) |>
+    dplyr::mutate(
+      patient_coordinator = patient_coordinator |>
+        forcats::fct_relabel(.fun = \(.x) {
+          glue::glue("Care co-ordinator: {.x}")
+        })
+    ),
+  ss = ss,
+  vec_q = vec_q,
+  group_var = "patient_coordinator"
+)
+
+resp <- q04_healthconf_plot(
+  df = df,
+  ss = ss,
+  df_summary = df_summary_coordinator,
+  group_var = "patient_coordinator",
+  str_title = "Health confidence by named care coordinator status",
+  str_caption = "Bars and figures show weighted proportions",
+  nudge_y_labels = 1.5,
+  nudge_x_strongdisagree = 5
+)
+resp$plot
+resp$df |> dput() |> clipr::write_clip()
+save_plot(
+  p = resp$plot,
+  filename = "q04_healthconf_sbc_coordinator",
+  save_rds = FALSE
+)
+df |> dplyr::count(patient_coordinator)
+
+## modelling ------------------------------------------------------------------
+
+# NB, I have custom .svg images using the unpaid carer as an example, showing:
+# 1. A simplified version of the stacked bar charts, focused on unpaid carer and
+#    outcome 1 'I know enough about my health'
+# 2. An annotated version showing the pp difference between levels 'No' and 'Yes'
+# 3. An annotated version showing the pp difference between levels 'No' and 'I don't know'
+
+# get the details for outcome 1
+model_o1 <- q04_model(
+  df = df,
+  outcome = "outcome1_knowledge",
+  str_title = "Health confidence: **I know enough about my health**"
+)
+
+model_o1$df |> dput() |> clipr::write_clip()
+model_o1$df |> View()
+model_o1$plot_forest
+model_o1$plot_dumbbell
+
+### explain model p4: simple dots on the plot ---------------------------------
+# use example of unpaid carers
+p <- model_o1$df |>
+  dplyr::filter(term == "patient_unpaidcarer") |>
+  q04_model_dumbbellplot(
+    str_title = "Health confidence: **I know enough about my health**",
+    symmetric_xaxis = FALSE,
+    x_axis_range = c(-20, 5),
+    plot_labels = FALSE,
+    plot_adjusted = FALSE,
+    plot_ci = FALSE,
+    str_caption = ""
+  )
+save_plot(p = p, filename = "q04_model_explain_4", save_rds = FALSE)
+
+### explain model p5: dots and ci on the plot ---------------------------------
+p <- model_o1$df |>
+  dplyr::filter(term == "patient_unpaidcarer") |>
+  q04_model_dumbbellplot(
+    str_title = "Health confidence: **I know enough about my health**",
+    symmetric_xaxis = FALSE,
+    x_axis_range = c(-20, 5),
+    plot_labels = FALSE,
+    plot_adjusted = FALSE,
+    plot_ci = TRUE,
+    str_caption = ""
+  )
+save_plot(p = p, filename = "q04_model_explain_5", save_rds = FALSE)
+
+### explain model p6: add adjusted points ------------------------------------
+p <- model_o1$df |>
+  dplyr::filter(term == "patient_unpaidcarer") |>
+  q04_model_dumbbellplot(
+    str_title = "Health confidence: **I know enough about my health**",
+    symmetric_xaxis = FALSE,
+    x_axis_range = c(-20, 5),
+    plot_labels = FALSE,
+    plot_adjusted = TRUE,
+    plot_ci = TRUE,
+    str_caption = ""
+  )
+save_plot(p = p, filename = "q04_model_explain_6", save_rds = FALSE)
+
+### save the full plot - outcome 1 --------------------------------------------
+save_plot(
+  p = model_o1$plot_dumbbell,
+  filename = "q04_model_outcome1",
+  save_rds = FALSE,
+  height = 30
+)
+
+### assumption checks for outcome 1 -------------------------------------------
+o1_checks <- q04_model_check_assumptions(model = model_o1$list_models$mod_full)
+
+### save details for o1 -------------------------------------------------------
+# NB, these processes take a long time and produce files over 2GB in size, so not pursuing
+# store_data(object = model_o1, filename = "model_o1")
+# store_data(object = o1_checks, filename = "o1_checks")
+
+# # read details if coming late
+# model_o1 <- load_data(filename = "model_o1")
+
+## outcome 2 - self-care ------------------------------------------------------
+# get the details for outcome 2
+model_o2 <- q04_model(
+  df = df,
+  outcome = "outcome2_lookafter",
+  str_title = "Health confidence: **I can look after my health**"
+)
+
+model_o2$plot_forest
+model_o2$plot_dumbbell
+model_o2$df |> dput() |> clipr::write_clip()
+model_o2$df |> View()
+
+### save the full plot - outcome 2 --------------------------------------------
+save_plot(
+  p = model_o2$plot_dumbbell,
+  filename = "q04_model_outcome2",
+  save_rds = FALSE,
+  height = 30
+)
+
+### assumption checks for outcome 2 -------------------------------------------
+o2_checks <- q04_model_check_assumptions(model = model_o2$list_models$mod_full)
+o2_checks$calibration$df_summary |> dput() |> clipr::write_clip()
+o2_checks$calibration$plots
+
+## outcome 3 - getting help ---------------------------------------------------
+# get the details for outcome 3
+model_o3 <- q04_model(
+  df = df,
+  outcome = "outcome3_help",
+  str_title = "Health confidence: **I can get the right help if I need it**"
+)
+
+model_o3$plot_forest
+model_o3$plot_dumbbell
+model_o3$df |> dput() |> clipr::write_clip()
+model_o3$df |> View()
+
+### save the full plot - outcome 3 --------------------------------------------
+save_plot(
+  p = model_o3$plot_dumbbell,
+  filename = "q04_model_outcome3",
+  save_rds = FALSE,
+  height = 30
+)
+
+### assumption checks for outcome 3 -------------------------------------------
+o3_checks <- q04_model_check_assumptions(model = model_o3$list_models$mod_full)
+
+
+o3_checks$calibration$plots
+o3_checks$calibration$df_summary |> View()
+o3_checks$calibration$df |> dput() |> clipr::write_clip()
+
+## outcome 4 - involved in decisions ------------------------------------------
+# get the details for outcome 4
+model_o4 <- q04_model(
+  df = df,
+  outcome = "outcome4_involved",
+  str_title = "Health confidence: **I am involved in decisions about me**"
+)
+
+model_o4$plot_forest
+model_o4$plot_dumbbell
+model_o4$df |> dput() |> clipr::write_clip()
+model_o4$df |> View()
+
+### save the full plot - outcome 3 --------------------------------------------
+save_plot(
+  p = model_o4$plot_dumbbell,
+  filename = "q04_model_outcome4",
+  save_rds = FALSE,
+  height = 30
+)
+
+### assumption checks for outcome 4 -------------------------------------------
+o4_checks <- q04_model_check_assumptions(model = model_o4$list_models$mod_full)
+
+o4_checks$calibration$plots
+o4_checks$calibration$df_summary |> View()
+o4_checks$calibration$df |> dput() |> clipr::write_clip()
+
+# Question 5: Satisfaction ----------------------------------------------------
