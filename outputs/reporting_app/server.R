@@ -346,6 +346,7 @@ server <- function(input, output, session) {
   })
 
   # outputs -------------------------------------------------------------------
+
   ## national dashboard -------------------------------------------------------
   mod_national_overview_server(
     id = "national_overview",
