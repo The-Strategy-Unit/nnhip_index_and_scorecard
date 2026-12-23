@@ -362,8 +362,8 @@ get_submissiontemplate_header <- function(df_raw) {
 #' }
 process_submissiontemplate_data <- function(
   df_raw,
-  suppression_marker = c("*", "", "<5", "-", "<6", "null"),
-  # suppression_marker = c("*", ""),
+  suppression_marker = c("*", "", "<5", "-", "<6", "null", "**"),
+  # suppression_marker = c("*", "", "**"),
   filepath = NULL
 ) {
   # get the cleaned column headings
