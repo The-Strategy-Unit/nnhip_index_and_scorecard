@@ -4124,3 +4124,73 @@ display_place_spaghetti_plot <- function(
   # return the plot
   return(p)
 }
+
+#' National results interpretaton warning
+#'
+#' @description
+#' Creates a dismissable Bootstrap warning alert highlighting the limitations of interpreting natonal NNHIP results.
+#'
+#' @returns A Shiny HTML tag
+national_warning <- function() {
+  shiny::div(
+    class = paste(
+      "alert alert-warning alert-dismissible fade show",
+      "d-flex align-items-start gap-2"
+    ),
+    role = "alert",
+
+    bsicons::bs_icon("exclamation-triangle-fill"),
+
+    shiny::div(
+      shiny::tags$strong("Interpretation warning"),
+      shiny::p(
+        class = "mb-0",
+        "National results are descriptive and should not be used to assess programme effectiveness or individual Place performance. See 'Caveat' for further information."
+      )
+    ),
+
+    shiny::tags$button(
+      type = "button",
+      class = "btn-close",
+      `data-bs-dismiss` = "alert",
+      `aria-label` = "Close"
+    )
+  )
+}
+
+#' National results interpretation guidance
+#'
+#' @description
+#' Creates a button-triggered popover explaining the limitations of national NNHIP aggregates and directing users to further guidance.
+#'
+#' @returns A bslib popover UI component
+national_caveat_popover <- function() {
+  bslib::popover(
+    # Trigger button
+    shiny::tags$button(
+      type = "button",
+      # class = "btn btn-outline-warning btn-sm",
+      class = "btn btn-warning btn-sm",
+
+      bsicons::bs_icon("exclamation-triangle-fill"),
+      "Interpretation guidance"
+    ),
+
+    # Popover content
+    title = "Interpreting national results",
+
+    shiny::markdown(
+      "NNHIP Places differ considerably in their eligible populations, interventions, implementation dates and reporting practices.
+      
+      These differences limit the comparability of submitted data and the interpretation of national aggregates.
+
+      Results are descriptive and **should not be used** to assess programme effectiveness or individual Place performance.
+
+      See the **Caveat** tab for further guidance.
+
+      "
+    ),
+
+    placement = "bottom"
+  )
+}
