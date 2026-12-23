@@ -23,6 +23,7 @@ Imports:
     bsicons,
     bslib,
     cli,
+    conductor,
     dataui (>= 0.0.1),
     dplyr,
     fs,
