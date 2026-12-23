@@ -171,6 +171,9 @@ ui <- function(request) {
         bslib::navset_card_tab(
           id = "national_tabs",
 
+          # data caveat ----
+          mod_national_information_ui("national_information"),
+
           # overview metrics ----
           mod_national_overview_ui("national_overview"),
 
@@ -187,7 +190,11 @@ ui <- function(request) {
           mod_national_coverage_ui("national_coverage"),
 
           # change / issues table ----
-          mod_national_changelog_ui("national_changelog")
+          mod_national_changelog_ui("national_changelog"),
+
+          # caveat
+          bslib::nav_spacer(),
+          bslib::nav_item(national_caveat_popover())
         )
       )
     ),
