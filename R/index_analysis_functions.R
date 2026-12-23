@@ -791,7 +791,8 @@ summarise_by_question <- function(
   ss,
   remove_nas = TRUE,
   vec_q = NULL,
-  group_var = NULL
+  group_var = NULL,
+  vartype = "se"
 ) {
   # validate inputs
   stopifnot(
@@ -836,7 +837,11 @@ summarise_by_question <- function(
         # summarise the results by the group
         df_rtn <- df_rtn |>
           srvyr::summarise(
-            p = srvyr::survey_prop(na.rm = remove_nas, proportion = TRUE),
+            p = srvyr::survey_prop(
+              na.rm = remove_nas,
+              proportion = TRUE,
+              vartype = vartype
+            ),
             n = srvyr::unweighted(srvyr::n(), na.rm = remove_nas)
           ) |>
           srvyr::ungroup()
