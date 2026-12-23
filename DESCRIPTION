@@ -24,6 +24,7 @@ Imports:
     bslib,
     cli,
     conductor,
+    cpp11,
     dataui (>= 0.0.1),
     dplyr,
     fs,
