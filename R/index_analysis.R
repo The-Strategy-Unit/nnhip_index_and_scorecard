@@ -934,3 +934,175 @@ o4_checks$calibration$df_summary |> View()
 o4_checks$calibration$df |> dput() |> clipr::write_clip()
 
 # Question 5: Satisfaction ----------------------------------------------------
+
+# histogram of responses
+srvy_des <- df |> srvyr::as_survey_design(weights = weight)
+
+# how many excluded
+df |> dplyr::count(patient_wellby)
+# 930
+
+q05_satisfaction_column_plot <- function(
+  df,
+  ss,
+  df_summary = NULL,
+  conf_int = FALSE,
+  str_title = NULL,
+  str_subtitle = NULL,
+  str_caption = NULL
+) {
+  # calculate a summary if not provided
+  if (is.null(df_summary)) {
+    df_summary <- summarise_by_question(
+      df = df |>
+        dplyr::mutate(
+          patient_wellby = patient_wellby |>
+            as.character() |>
+            forcats::fct(
+              levels = c("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10")
+            )
+        ),
+      ss = ss,
+      remove_nas = TRUE,
+      vec_q = "patient_wellby",
+      vartype = "ci"
+    )
+  }
+
+  # add a label column
+  df_summary <- df_summary |>
+    dplyr::mutate(label = scales::percent(x = p, accuracy = 0.1))
+
+  # prepare the labels
+  if (is.null(str_title)) {
+    str_title <- "How satisfied are people with their lives?"
+  }
+  if (is.null(str_subtitle)) {
+    str_subtitle <- "Distribution of self-reported life satisfaction scores, from **0 (completely dissatisfied)** to **10 (completely satisfied)**"
+  }
+  if (is.null(str_caption)) {
+    str_caption <- "Bars show survey-weighted proportions of respondents selecting each score."
+    if (conf_int) {
+      str_caption <- glue::glue(
+        "{str_caption} Error bars represent 95% confidence intervals."
+      )
+    }
+  }
+
+  # construct the plot
+  p <- df_summary |>
+    ggplot2::ggplot(mapping = ggplot2::aes(x = question)) +
+    # columns
+    ggplot2::geom_col(
+      mapping = ggplot2::aes(y = p),
+      width = 0.9,
+      fill = "#74B9FF",
+      colour = "#3984C6"
+    )
+
+  # add confidence intervals if requested
+  if (conf_int) {
+    p <- p +
+      ggplot2::geom_errorbar(
+        mapping = ggplot2::aes(ymin = p_low, ymax = p_upp),
+        colour = "#485460",
+        linewidth = 0.5,
+        width = 0.15
+      )
+  }
+
+  # continue constructing the plot
+  p <- p +
+    # labels
+    ggplot2::geom_text(
+      mapping = ggplot2::aes(x = question, y = p, label = label),
+      nudge_y = 0.01
+    ) +
+    ggplot2::scale_y_continuous(
+      expand = ggplot2::expansion(mult = c(0, 0.05))
+    ) +
+    ggplot2::theme_minimal(base_size = 18, base_family = "sans") +
+    ggplot2::theme(
+      # gridlines
+      panel.grid.major.x = ggplot2::element_blank(),
+      panel.grid.minor.x = ggplot2::element_blank(),
+      panel.grid.major.y = ggplot2::element_blank(),
+      panel.grid.minor.y = ggplot2::element_blank(),
+      # axis text
+      axis.text.y = ggplot2::element_blank(),
+      axis.title.x = ggplot2::element_text(
+        margin = ggplot2::margin(t = 15, unit = "pt")
+      ),
+      # labels
+      plot.title = ggtext::element_markdown(),
+      plot.subtitle = ggtext::element_markdown(),
+      plot.caption = ggtext::element_markdown()
+    ) +
+    ggplot2::labs(
+      title = str_title,
+      subtitle = str_subtitle,
+      caption = str_caption,
+      x = "Life satisfaction",
+      y = NULL
+    )
+
+  return(list(df = df_summary, plot = p))
+}
+
+# TODO: add optional views for:
+# 1. mean and 95% confidence interval band
+# 2. highlight satisfied and dissatisfied scores in colour
+# both will be used in the summaries by demographic
+
+df_summary <- summarise_by_question(
+  df = df |>
+    dplyr::mutate(
+      patient_wellby = patient_wellby |>
+        as.character() |>
+        forcats::fct(
+          levels = c("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10")
+        )
+    ),
+  ss = ss,
+  remove_nas = TRUE,
+  vec_q = "patient_wellby",
+  vartype = "ci"
+)
+
+q05_satisfaction_column_plot(
+  df = df,
+  ss = ss,
+  df_summary = df_summary,
+  conf_int = FALSE
+)
+
+test <- df_summary <- summarise_by_question(
+  df = df |>
+    dplyr::mutate(
+      patient_wellby = patient_wellby |>
+        as.character() |>
+        forcats::fct(
+          levels = c("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10")
+        )
+    ),
+  ss = ss,
+  remove_nas = TRUE,
+  vec_q = "patient_wellby",
+  vartype = "ci",
+  group_var = "age"
+)
+
+# summarise_by_question_mean
+df |>
+  dplyr::mutate(
+    group = age
+  ) |>
+  srvyr::as_survey_design(weight = weight) |>
+  srvyr::drop_na(patient_wellby) |>
+  srvyr::summarise(
+    n = srvyr::unweighted(srvyr::n()),
+    mean = srvyr::survey_mean(x = patient_wellby, vartype = "ci"),
+    satisfied = srvyr::survey_mean(x = patient_wellby >= 7, vartype = "ci"),
+    dissatisfied = srvyr::survey_mean(x = patient_wellby <= 3, vartype = "ci"),
+    .by = aboutyou_ethnicity_cat
+  )
